@@ -123,11 +123,13 @@ export function browserTaskIdFromInput(toolCall) {
  *   browser_task_wait 은 같은 작업이라 카드 하나다.
  * - 아직 도는 browser_task(id 를 모름) — 바로 카드를 두고, 카드가 이 대화의 작업 목록에서 since 뒤에 시작한
  *   작업을 찾는다. 끝났는데 id 가 없으면(도구 실패) 카드를 두지 않는다.
+ * - 「도는 중」으로 저장된 지 오래된 호출(작업 도중 새로 고침 등)은 카드를 두지 않는다 — 그대로 두면 끝없이
+ *   묻고, 나중 턴의 작업에 잘못 붙는다. 기준은 채팅의 hasRunningTool 과 같은 5분이다. 부른 시각을 모르면 두지 않는다.
  * key 는 호출 자리라, 나중에 tool_end 가 id 를 알려 줘도 같은 카드가 이어진다(다시 그리지 않는다).
  *
  * @returns {Array<{key: string, taskId: string, since: string, toolName: string}>}
  */
-export function browserTasksOf(message) {
+export function browserTasksOf(message, { now = Date.now() } = {}) {
     const tools = message && Array.isArray(message.toolCalls) ? message.toolCalls : [];
     const seen = new Set();
     const out = [];
@@ -141,12 +143,16 @@ export function browserTasksOf(message) {
             out.push({ key: `call-${i}`, taskId, since: String(tc.startedAt || ''), toolName });
             return;
         }
-        if (tc.status === 'running' && !/_wait$/i.test(toolName)) {
-            out.push({ key: `call-${i}`, taskId: '', since: String(tc.startedAt || ''), toolName });
-        }
+        if (tc.status !== 'running' || /_wait$/i.test(toolName)) return;
+        const started = Date.parse(String(tc.startedAt || ''));
+        if (Number.isNaN(started) || now - started >= STALE_RUNNING_MS) return;
+        out.push({ key: `call-${i}`, taskId: '', since: String(tc.startedAt), toolName });
     });
     return out;
 }
+
+/** 「도는 중」을 믿는 시간 — Chat.vue 의 hasRunningTool 과 같다. browser_task 는 길어야 240초를 붙잡는다. */
+export const STALE_RUNNING_MS = 5 * 60 * 1000;
 
 const liteRoot = (base) => `${String(base || '/lite/').replace(/\/+$/, '')}/api/agent-browser/tasks`;
 
@@ -163,26 +169,36 @@ export function browserTaskListPath(conversationId, base = '/lite/') {
 
 // 도구를 부른 시각은 이 브라우저의 시계, 작업이 시작한 시각은 Lite 서버의 시계다. 둘이 조금 어긋나도 찾게 한다.
 export const SINCE_SKEW_MS = 10000;
+// 도구를 부르고 이만큼 안에 시작한 작업만 그 호출의 것이다. 그 뒤에 시작한 것은 나중 호출(나중 턴)의 작업이다.
+export const SINCE_WINDOW_MS = 60000;
 
 /**
- * 작업 목록에서 이 도구 호출의 작업을 고른다 — 도구를 부른 뒤에 시작한 것 가운데 가장 최근 것.
- * 다른 카드가 이미 맡은 작업(exclude)은 빼고, 부른 시각을 모르면 가장 최근 것.
+ * 작업 목록에서 이 도구 호출의 작업을 고른다.
+ *
+ * - 도구를 부른 뒤(since − skew)부터 since + window 사이에 시작한 것만 — 지난 턴 것도, 나중 턴 것도 아니다.
+ * - 부르기 전에 이미 끝난 것은 뺀다.
+ * - 다른 카드가 이미 맡은 작업(exclude)은 뺀다.
+ * - 아직 안 끝난 것을 먼저, 그 안에서는 가장 최근에 시작한 것.
+ * 부른 시각을 모르면 고르지 않는다 — 아무 작업에나 붙는 것보다 tool_end 를 기다리는 편이 낫다.
  *
  * @param {{tasks?: object[]}|object[]} body GET …/tasks?conversation= 의 응답
  * @returns {object|null} 그 작업(단건 GET 과 같은 모양)
  */
-export function pickConversationTask(body, { since = '', exclude = [], skewMs = SINCE_SKEW_MS } = {}) {
+export function pickConversationTask(body, { since = '', exclude = [], skewMs = SINCE_SKEW_MS, windowMs = SINCE_WINDOW_MS } = {}) {
     const list = Array.isArray(body) ? body : body && Array.isArray(body.tasks) ? body.tasks : [];
-    const skip = new Set(exclude);
     const from = Date.parse(String(since || ''));
-    const startOf = (t) => Date.parse(String((t && t.startedAt) || ''));
+    if (Number.isNaN(from)) return null;
+    const skip = new Set(exclude);
+    const timeOf = (v) => Date.parse(String(v || ''));
     const candidates = list.filter((t) => {
         if (!t || typeof t !== 'object' || !validId(t.id) || skip.has(t.id)) return false;
-        if (Number.isNaN(from)) return true;
-        const started = startOf(t);
-        return !Number.isNaN(started) && started >= from - skewMs;
+        const started = timeOf(t.startedAt);
+        if (Number.isNaN(started) || started < from - skewMs || started > from + windowMs) return false;
+        const ended = timeOf(t.endedAt);
+        return Number.isNaN(ended) || ended >= from - skewMs;
     });
-    candidates.sort((a, b) => (startOf(b) || 0) - (startOf(a) || 0));
+    const over = (t) => (browserTaskView(t).ended ? 1 : 0);
+    candidates.sort((a, b) => over(a) - over(b) || timeOf(b.startedAt) - timeOf(a.startedAt));
     return candidates[0] || null;
 }
 

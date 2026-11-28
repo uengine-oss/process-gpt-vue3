@@ -204,9 +204,10 @@ test('HQ-5 예전 선택형(select · 문자열 선택지)과 type 없는 질문
         options: [
             { label: '예', description: '' },
             { label: '아니오', description: '' }
-        ]
+        ],
+        multiSelect: false
     });
-    assert.deepEqual(humanQueryDataOf(undefined), { type: 'text', text: '', context: '', options: [] });
+    assert.deepEqual(humanQueryDataOf(undefined), { type: 'text', text: '', context: '', options: [], multiSelect: false });
 });
 
 test('HQ-6 고른 선택지의 이름이 답이 되어 같은 길(human_answer · FB_REQUESTED)로 간다', () => {
@@ -216,4 +217,49 @@ test('HQ-6 고른 선택지의 이름이 답이 되어 같은 길(human_answer �
         feedback: [{ time: 't', content: '공개 자료로만 정리', user_id: 'u1', kind: 'human_answer' }],
         draft_status: 'FB_REQUESTED'
     });
+});
+
+// ---------------------------------------------------------------------------
+// 여러 개를 함께 고르는 질문(multi_select) — deepagents 는 type 'text' 에 multi_select: true 를 싣는다.
+// 하나만 고르게 그리면 사람은 원하는 답을 보낼 수 없다.
+// ---------------------------------------------------------------------------
+
+import { MULTI_ANSWER_SEPARATOR, pickedLabels, toggleMultiAnswer } from './index.js';
+
+test('HQ-7 multi_select 를 카드 값으로 싣는다 — 없거나 false 면 하나만 고른다', () => {
+    assert.equal(humanQueryDataOf({ ...DEEPAGENTS_ASKED, multi_select: true }).multiSelect, true);
+    assert.equal(humanQueryDataOf({ question: 'q', multiSelect: true }).multiSelect, true);
+    assert.equal(humanQueryDataOf(DEEPAGENTS_ASKED).multiSelect, false);
+    assert.equal(humanQueryDataOf({ question: 'q', multi_select: 'true' }).multiSelect, false);
+});
+
+test('HQ-8 여러 개 고르기 — 넣고 빼고, 답은 누른 순서와 상관없이 선택지 순서대로 이어진다', () => {
+    const labels = ['채널', '자원', '고객'];
+    let answer = '';
+    answer = toggleMultiAnswer(answer, '고객', labels);
+    assert.equal(answer, '고객');
+    answer = toggleMultiAnswer(answer, '채널', labels);
+    assert.equal(answer, `채널${MULTI_ANSWER_SEPARATOR}고객`);
+    answer = toggleMultiAnswer(answer, '자원', labels);
+    assert.equal(answer, '채널, 자원, 고객');
+    assert.deepEqual(pickedLabels(answer, labels), labels);
+    // 다시 누르면 뺀다
+    answer = toggleMultiAnswer(answer, '채널', labels);
+    assert.equal(answer, '자원, 고객');
+    assert.deepEqual(pickedLabels(answer, labels), ['자원', '고객']);
+    // 선택지가 아닌 이름은 넣지 않는다
+    assert.equal(toggleMultiAnswer('자원', '없는 것', labels), '자원');
+    assert.deepEqual(pickedLabels('', labels), []);
+});
+
+test('HQ-9 여러 개 고르기 — 직접 적은 말은 고른 것들 뒤에 그대로 남는다', () => {
+    const labels = ['채널', '자원'];
+    const typed = toggleMultiAnswer('파트너 포함', '자원', labels);
+    assert.equal(typed, '자원, 파트너 포함');
+    assert.equal(toggleMultiAnswer(typed, '채널', labels), '채널, 자원, 파트너 포함');
+    assert.equal(toggleMultiAnswer(typed, '자원', labels), '파트너 포함');
+    // 고른 답이 같은 길로 간다
+    const patch = resumePatchForAnswer({ draft_status: 'HUMAN_ASKED', feedback: [] }, '채널, 자원', { at: 't' });
+    assert.equal(patch.feedback[0].content, '채널, 자원');
+    assert.equal(patch.feedback[0].kind, 'human_answer');
 });

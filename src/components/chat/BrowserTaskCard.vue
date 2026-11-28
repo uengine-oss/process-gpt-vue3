@@ -85,18 +85,11 @@
 </template>
 
 <script>
-import {
-    browserTaskListPath,
-    browserTaskPaths,
-    browserTaskResponseKind,
-    browserTaskView,
-    pickConversationTask
-} from '@/shared/browserTask';
+import { browserTaskView } from '@/shared/browserTask';
+import { createBrowserTaskFollower } from '@/shared/browserTaskFollower';
 import { liteUrl } from '@/shared/mobileView';
 
 const POLL_MS = 1500;
-// 잠깐의 네트워크 오류(502 등)는 몇 번 더 묻는다. 그래도 안 되면 조용히 그만둔다.
-const MAX_FAILURES = 3;
 
 /** Lite API 는 사용자의 Supabase 접근 토큰으로만 열린다. 세션은 supabase-js 가 알아서 갱신한다. */
 async function accessToken() {
@@ -106,6 +99,19 @@ async function accessToken() {
     } catch (_e) {
         return '';
     }
+}
+
+// 401 을 받았을 때 세션을 한 번 새로 받는다. 카드가 여럿이어도 한 번만 부른다.
+let refreshing = null;
+function refreshedToken() {
+    if (!refreshing) {
+        refreshing = Promise.resolve()
+            .then(() => window.$supabase.auth.refreshSession())
+            .then((r) => (r && r.data && r.data.session && r.data.session.access_token) || '')
+            .catch(() => '')
+            .finally(() => setTimeout(() => (refreshing = null), 0));
+    }
+    return refreshing;
 }
 
 export default {
@@ -133,12 +139,9 @@ export default {
         view() {
             return browserTaskView(this.raw);
         },
-        /** 지금 보는 작업 — 도구 결과로 안 것, 아니면 목록에서 찾은 것 */
+        /** 지금 보는 작업 — 도구 결과로 안 것, 아니면 목록에서 고른 것 */
         currentId() {
             return this.taskId || this.boundId;
-        },
-        paths() {
-            return this.currentId ? browserTaskPaths(this.currentId, liteUrl()) : null;
         },
         /** 작업을 아직 찾지 못했으면 「시작하는 중」 */
         stateKey() {
@@ -153,20 +156,32 @@ export default {
     },
     watch: {
         taskId(id) {
-            // 목록에서 찾아 붙은 작업을 tool_end 가 다시 알려 준 것이면 그대로 이어 간다
-            if (id && id === this.boundId) return;
-            this.reset();
+            // 목록에서 골라 붙은 작업을 tool_end 가 다시 알려 준 것이면 그대로 잇는다. 아니면 하던 요청을 끊고
+            // (늦게 온 답은 버려진다) 새 작업으로 다시 묻는다.
+            this.follower.setTaskId(id);
+            this.sync();
             this.tick();
+        },
+        exclude(ids) {
+            this.follower.setExclude(ids);
         }
     },
     created() {
         // 화면에 그리지 않는 것들 — 반응형으로 둘 까닭이 없다
         this.timer = null;
-        this.busy = false;
-        this.failures = 0;
         this.dead = false;
-        this.controller = null;
         this.observer = null;
+        this.frameVersion = -1;
+        this.follower = createBrowserTaskFollower({
+            taskId: this.taskId,
+            conversationId: this.conversationId,
+            since: this.since,
+            exclude: this.exclude,
+            base: liteUrl(),
+            fetchImpl: (...args) => fetch(...args),
+            getToken: accessToken,
+            refreshToken: refreshedToken
+        });
     },
     mounted() {
         if (typeof IntersectionObserver === 'function') {
@@ -186,18 +201,12 @@ export default {
     beforeUnmount() {
         this.dead = true;
         this.pause();
-        if (this.controller) this.controller.abort();
+        this.follower.dispose();
         if (this.observer) this.observer.disconnect();
         document.removeEventListener('visibilitychange', this.onVisibility);
         if (this.frameUrl) URL.revokeObjectURL(this.frameUrl);
     },
     methods: {
-        reset() {
-            this.pause();
-            if (this.frameUrl) URL.revokeObjectURL(this.frameUrl);
-            Object.assign(this, { boundId: '', raw: null, frameUrl: '', unavailable: false, stopping: false, stopFailed: false });
-            this.failures = 0;
-        },
         pause() {
             clearTimeout(this.timer);
             this.timer = null;
@@ -206,99 +215,43 @@ export default {
             if (document.hidden) this.pause();
             else if (this.visible) this.tick();
         },
-        /** 다음에 물을지. 끝났거나 · 화면 밖이거나 · 탭이 가려졌거나 · 보여 줄 수 없으면 묻지 않는다. */
+        /** 다음에 물을지. 더 물을 것이 없거나 · 화면 밖이거나 · 탭이 가려졌으면 묻지 않는다. */
         schedule() {
             this.pause();
-            if (this.dead || this.unavailable || !this.visible || document.hidden) return;
-            if (this.raw && this.view.ended) return;
+            if (this.dead || !this.visible || document.hidden || !this.follower.shouldContinue()) return;
             this.timer = setTimeout(() => this.tick(), POLL_MS);
         },
-        async request(url, token, init = {}) {
-            this.controller = this.controller || new AbortController();
-            return fetch(url, {
-                ...init,
-                cache: 'no-store',
-                credentials: 'same-origin',
-                signal: this.controller.signal,
-                headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) }
-            });
+        /** follower 가 받은 것을 화면 값으로 옮긴다. 화면(blob)이 바뀌었을 때만 주소를 새로 만든다. */
+        sync() {
+            const st = this.follower.state;
+            this.boundId = st.boundId;
+            this.raw = st.raw;
+            this.unavailable = st.unavailable;
+            if (st.frameVersion !== this.frameVersion) {
+                this.frameVersion = st.frameVersion;
+                const old = this.frameUrl;
+                this.frameUrl = st.frame ? URL.createObjectURL(st.frame) : '';
+                if (old) URL.revokeObjectURL(old);
+            }
         },
         async tick() {
-            if (this.dead || this.busy || this.unavailable) return;
-            if (this.raw && this.view.ended && this.frameUrl) return;
+            if (this.dead) return;
             this.pause();
-            this.busy = true;
-            try {
-                const token = await accessToken();
-                if (!token) {
-                    this.unavailable = true;
-                    return;
-                }
-                // 작업 id 를 아직 모른다 — 이 대화의 작업 목록에서 도구를 부른 뒤에 시작한 것을 찾는다.
-                // 채팅방을 모르면 tool_end 가 id 를 알려 줄 때까지 「시작하는 중」으로 기다린다.
-                if (!this.currentId && !this.conversationId) return;
-                const url = this.currentId ? this.paths.task : browserTaskListPath(this.conversationId, liteUrl());
-                const res = await this.request(url, token);
-                const kind = browserTaskResponseKind(res.status, res.headers.get('content-type'));
-                if (kind === 'gone') {
-                    this.unavailable = true;
-                    return;
-                }
-                if (kind === 'retry') {
-                    this.failures += 1;
-                    return;
-                }
-                const body = await res.json();
-                if (this.dead) return;
-                this.failures = 0;
-                if (!this.currentId) {
-                    const found = pickConversationTask(body, { since: this.since, exclude: this.exclude });
-                    if (!found || this.currentId) return;
-                    this.boundId = found.id;
-                    this.raw = found;
-                } else {
-                    this.raw = body && typeof body === 'object' ? body : {};
-                }
-                await this.loadFrame(token);
-            } catch (e) {
-                if (!this.dead && e && e.name !== 'AbortError') this.failures += 1;
-            } finally {
-                this.busy = false;
-                if (this.failures >= MAX_FAILURES) this.unavailable = true;
-                this.schedule();
-            }
-        },
-        /** 최근 화면. 없으면(204) 지난 화면을 그대로 둔다. 그림이 아니면(포털 HTML 등) 버린다. */
-        async loadFrame(token) {
-            if (!this.paths) return;
-            try {
-                const res = await this.request(this.paths.frame, token);
-                if (res.status === 204 || !res.ok) return;
-                if (!/^image\//i.test(res.headers.get('content-type') || '')) return;
-                const blob = await res.blob();
-                if (this.dead || !blob.size) return;
-                const old = this.frameUrl;
-                this.frameUrl = URL.createObjectURL(blob);
-                if (old) URL.revokeObjectURL(old);
-            } catch (_e) {
-                // 화면 한 장을 못 받아도 상태는 보인다 — 다음 차례에 다시 받는다.
-            }
+            const applied = await this.follower.tick();
+            if (this.dead) return;
+            if (applied) this.sync();
+            this.schedule();
         },
         async stop() {
-            if (this.stopping || !this.paths) return;
+            if (this.stopping || !this.currentId) return;
             this.stopping = true;
             this.stopFailed = false;
-            try {
-                const token = await accessToken();
-                const res = token ? await this.request(this.paths.stop, token, { method: 'POST' }) : null;
-                if (!res || !res.ok) this.stopFailed = true;
-            } catch (e) {
-                if (!this.dead && e && e.name !== 'AbortError') this.stopFailed = true;
-            } finally {
-                this.stopping = false;
-            }
+            const ok = await this.follower.stop();
+            if (this.dead) return;
+            this.stopping = false;
+            this.stopFailed = !ok;
             // 멈춘 모습(상태 · 마지막 화면)을 바로 받아 온다 — 받는 중이면 그 차례가 이어서 묻는다
-            if (!this.dead) this.tick();
+            this.tick();
         }
     }
 };

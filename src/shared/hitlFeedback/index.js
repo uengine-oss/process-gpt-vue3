@@ -169,8 +169,41 @@ export function humanQueryDataOf(data) {
         type: String(data?.type || 'text'),
         text: humanQuestionText(data),
         context: humanQuestionContext(data),
-        options: humanQuestionOptions(data)
+        options: humanQuestionOptions(data),
+        // 여러 개를 함께 고르는 질문(deepagents 의 multi_select) — type 은 여전히 'text' 로 온다
+        multiSelect: data?.multi_select === true || data?.multiSelect === true
     };
+}
+
+/** 여러 개를 고른 답을 잇는 말. 답 칸에 그대로 보이고, 그대로 에이전트에게 간다. */
+export const MULTI_ANSWER_SEPARATOR = ', ';
+
+const answerParts = (answer) =>
+    String(answer ?? '')
+        .split(MULTI_ANSWER_SEPARATOR.trim())
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+/** 여러 개를 고르는 질문에서, 지금 답에 들어 있는 선택지 이름들(선택지 순서대로). */
+export function pickedLabels(answer, optionLabels) {
+    const parts = new Set(answerParts(answer));
+    return (Array.isArray(optionLabels) ? optionLabels : []).filter((label) => parts.has(label));
+}
+
+/**
+ * 여러 개를 고르는 질문에서 선택지 하나를 넣거나 뺀 새 답.
+ *
+ * 답 칸에는 고른 것들이 선택지 순서대로 이어져 들어간다 — 누른 순서와 상관없이 같은 답이 된다.
+ * 사람이 직접 적어 넣은 말(선택지 이름이 아닌 것)은 그 뒤에 그대로 남는다.
+ */
+export function toggleMultiAnswer(answer, label, optionLabels) {
+    const options = Array.isArray(optionLabels) ? optionLabels : [];
+    const parts = answerParts(answer);
+    const picked = new Set(parts.filter((p) => options.includes(p)));
+    if (picked.has(label)) picked.delete(label);
+    else if (options.includes(label)) picked.add(label);
+    const typed = parts.filter((p) => !options.includes(p));
+    return [...options.filter((o) => picked.has(o)), ...typed].join(MULTI_ANSWER_SEPARATOR);
 }
 
 /**

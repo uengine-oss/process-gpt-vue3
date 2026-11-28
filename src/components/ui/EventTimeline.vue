@@ -70,25 +70,22 @@
                                     <div
                                         v-if="item.payload.humanQueryData.options.length"
                                         class="query-options"
-                                        role="radiogroup"
+                                        :role="item.payload.humanQueryData.multiSelect ? 'group' : 'radiogroup'"
                                         :aria-label="$t('agentMonitor.selectAnswer')"
                                         data-testid="human-query-options"
                                     >
+                                        <!-- multi_select 면 체크박스처럼 여러 개를 넣고 빼고, 답 칸에는 고른 것들이 선택지 순서대로 이어진다 -->
                                         <button
                                             v-for="opt in item.payload.humanQueryData.options"
                                             :key="opt.label"
                                             type="button"
-                                            role="radio"
+                                            :role="item.payload.humanQueryData.multiSelect ? 'checkbox' : 'radio'"
                                             class="query-option"
-                                            :class="{ 'query-option--active': humanQueryAnswers[item.payload.id] === opt.label }"
-                                            :aria-checked="humanQueryAnswers[item.payload.id] === opt.label"
-                                            @click="humanQueryAnswers[item.payload.id] = opt.label"
+                                            :class="{ 'query-option--active': isOptionPicked(item.payload, opt.label) }"
+                                            :aria-checked="isOptionPicked(item.payload, opt.label)"
+                                            @click="pickOption(item.payload, opt.label)"
                                         >
-                                            <v-icon size="16">{{
-                                                humanQueryAnswers[item.payload.id] === opt.label
-                                                    ? 'mdi-radiobox-marked'
-                                                    : 'mdi-radiobox-blank'
-                                            }}</v-icon>
+                                            <v-icon size="16">{{ optionIcon(item.payload, opt.label) }}</v-icon>
                                             <span class="query-option__text">
                                                 <span class="query-option__label">{{ opt.label }}</span>
                                                 <span v-if="opt.description" class="query-option__desc">{{ opt.description }}</span>
@@ -624,6 +621,7 @@ import { parseFileDocument } from '@/utils/upstageParser';
 import BackendFactory from '@/components/api/BackendFactory';
 // 에이전트 산출물 주소가 우리 저장소를 가리키면 비공개라 서명해야 열린다.
 import { resolveStorageUrl } from '@/shared/storageUrl';
+import { pickedLabels, toggleMultiAnswer } from '@/shared/hitlFeedback/index.js';
 
 export default {
     props: {
@@ -973,6 +971,28 @@ export default {
             if (!answer) return '';
             if (type === 'text' || type === 'select' || payload?.humanQueryData?.options?.length) return String(answer);
             return '';
+        },
+        /** 이 선택지를 골랐는가. 여러 개를 고르는 질문이면 답 칸에 그 이름이 들어 있는지로 본다. */
+        isOptionPicked(payload, label) {
+            const answer = this.humanQueryAnswers[payload.id];
+            if (!payload.humanQueryData?.multiSelect) return answer === label;
+            return pickedLabels(answer, this.optionLabelsOf(payload)).includes(label);
+        },
+        optionLabelsOf(payload) {
+            return (payload.humanQueryData?.options || []).map((o) => o.label);
+        },
+        optionIcon(payload, label) {
+            const picked = this.isOptionPicked(payload, label);
+            if (payload.humanQueryData?.multiSelect) return picked ? 'mdi-checkbox-marked' : 'mdi-checkbox-blank-outline';
+            return picked ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank';
+        },
+        /** 하나만 고르면 그 이름이 답이 되고, 여러 개를 고르는 질문이면 넣거나 뺀다. 답은 늘 답 칸에 보인다. */
+        pickOption(payload, label) {
+            const id = payload.id;
+            // eslint-disable-next-line vue/no-mutating-props -- 답 칸은 부모(AgentMonitor)의 객체를 함께 쓴다(기존 방식)
+            this.humanQueryAnswers[id] = payload.humanQueryData?.multiSelect
+                ? toggleMultiAnswer(this.humanQueryAnswers[id], label, this.optionLabelsOf(payload))
+                : label;
         },
         /** 답을 적거나 고를 칸이 있는가. 확인만 받는 질문(confirm)도 고를 길이 있으면 보인다. */
         hasQueryInput(payload) {

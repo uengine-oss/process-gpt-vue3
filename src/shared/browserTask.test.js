@@ -19,7 +19,9 @@ import {
     browserTaskView,
     isBrowserTaskTool,
     pickConversationTask,
-    safeLink
+    safeLink,
+    SINCE_WINDOW_MS,
+    STALE_RUNNING_MS
 } from './browserTask.js';
 
 const ID = '7f3c2a10-5b1e-4c8d-9f00-1a2b3c4d5e6f';
@@ -98,9 +100,10 @@ test('BT-7 browser_task_wait 은 부를 때 입력의 task_id 로 안다', () =>
 
 test('BT-2 카드는 tool_start 에서 바로 생기고, 이어 부른 wait 과는 카드 하나다', () => {
     const started = '2026-11-29T01:00:00.000Z';
+    const now = Date.parse(started) + 30000; // 부르고 30초 뒤
     // 도는 중 — 작업 id 를 아직 모른다(최대 240초 동안 tool_end 가 없다)
     assert.deepEqual(
-        browserTasksOf({ toolCalls: [{ name: 'browser_task', status: 'running', startedAt: started, input: { goal: 'x' } }] }),
+        browserTasksOf({ toolCalls: [{ name: 'browser_task', status: 'running', startedAt: started, input: { goal: 'x' } }] }, { now }),
         [{ key: 'call-0', taskId: '', since: started, toolName: 'browser_task' }]
     );
     // 끝나면 같은 자리(key)에 id 가 붙는다 — 카드를 다시 그리지 않는다
@@ -111,19 +114,58 @@ test('BT-2 카드는 tool_start 에서 바로 생기고, 이어 부른 wait 과�
             { name: 'browser_task_wait', status: 'running', input: { task_id: ID } },
             { name: 'browser_task_wait', status: 'done', output: JSON.stringify({ state: 'done', task_id: ID, summary: '끝' }) },
             { name: 'browser_task', status: 'done', output: 'Error: 공개 웹 주소만 열 수 있어요' },
-            { name: 'browser_task', status: 'running', startedAt: 't2' },
+            { name: 'browser_task', status: 'running', startedAt: '2026-11-29T01:00:20.000Z' },
             { name: 'browser_task', status: 'done', output: '{"task_id":"second-1","state":"queued"}' }
         ]
     };
-    assert.deepEqual(browserTasksOf(message), [
+    assert.deepEqual(browserTasksOf(message, { now }), [
         { key: 'call-1', taskId: ID, since: started, toolName: 'browser_task' },
-        { key: 'call-5', taskId: '', since: 't2', toolName: 'browser_task' },
+        { key: 'call-5', taskId: '', since: '2026-11-29T01:00:20.000Z', toolName: 'browser_task' },
         { key: 'call-6', taskId: 'second-1', since: '', toolName: 'browser_task' }
     ]);
     // 결과를 못 받은 wait 은 그 자체로 카드를 만들지 않는다(id 를 모르는 wait 은 없다)
     assert.deepEqual(browserTasksOf({ toolCalls: [{ name: 'browser_task_wait', status: 'running', input: {} }] }), []);
     assert.deepEqual(browserTasksOf({}), []);
     assert.deepEqual(browserTasksOf(null), []);
+});
+
+test('BT-12 「도는 중」으로 저장된 지 오래된 호출은 카드를 두지 않는다 — 끝없이 묻고 나중 턴에 붙는다', () => {
+    const started = '2026-11-29T01:00:00.000Z';
+    const call = { name: 'browser_task', status: 'running', startedAt: started };
+    const at = (ms) => ({ now: Date.parse(started) + ms });
+    assert.equal(browserTasksOf({ toolCalls: [call] }, at(4 * 60000)).length, 1);
+    // 채팅의 hasRunningTool 과 같은 5분
+    assert.equal(STALE_RUNNING_MS, 5 * 60 * 1000);
+    assert.deepEqual(browserTasksOf({ toolCalls: [call] }, at(STALE_RUNNING_MS)), []);
+    assert.deepEqual(browserTasksOf({ toolCalls: [call] }, at(60 * 60000)), []);
+    // 부른 시각을 모르면 두지 않는다
+    assert.deepEqual(browserTasksOf({ toolCalls: [{ name: 'browser_task', status: 'running' }] }, at(0)), []);
+    // id 를 아는 호출은 오래돼도 카드다(끝난 작업을 다시 열어 본다)
+    assert.equal(
+        browserTasksOf({ toolCalls: [{ name: 'browser_task', status: 'done', startedAt: started, output: liveResult }] }, at(60 * 60000))
+            .length,
+        1
+    );
+});
+
+test('BT-13 고르는 범위의 끝 — 부르고 1분 넘어 시작한 작업 · 부르기 전에 끝난 작업은 이 호출의 것이 아니다', () => {
+    const since = '2026-11-29T01:00:00.000Z';
+    const t = (id, startedAt, extra = {}) => ({ id, state: 'running', steps: [], startedAt, endedAt: null, readOnly: true, ...extra });
+    assert.equal(SINCE_WINDOW_MS, 60000);
+    assert.equal(pickConversationTask({ tasks: [t('in', '2026-11-29T01:00:59.000Z')] }, { since }).id, 'in');
+    assert.equal(pickConversationTask({ tasks: [t('late', '2026-11-29T01:01:01.000Z')] }, { since }), null);
+    // 시계 여유 안에서 시작했어도 부르기 전에 이미 끝났으면 지난 것이다
+    const endedBefore = t('ended-before', '2026-11-29T00:59:52.000Z', { state: 'done', endedAt: '2026-11-29T00:59:49.000Z' });
+    assert.equal(pickConversationTask({ tasks: [endedBefore] }, { since }), null);
+});
+
+test('BT-14 아직 안 끝난 작업을 먼저 고른다 — 더 최근에 시작한 끝난 작업보다', () => {
+    const since = '2026-11-29T01:00:00.000Z';
+    const running = { id: 'running-1', state: 'running', startedAt: '2026-11-29T01:00:02.000Z', endedAt: null };
+    const failedFast = { id: 'failed-1', state: 'failed', startedAt: '2026-11-29T01:00:05.000Z', endedAt: '2026-11-29T01:00:06.000Z' };
+    assert.equal(pickConversationTask({ tasks: [failedFast, running] }, { since }).id, 'running-1');
+    // 끝난 것만 있으면 그것이라도
+    assert.equal(pickConversationTask({ tasks: [failedFast] }, { since }).id, 'failed-1');
 });
 
 test('BT-8 이 대화의 작업 목록 주소 — conversation 은 채팅방 id', () => {
@@ -135,6 +177,7 @@ test('BT-9 목록에서 도구를 부른 뒤에 시작한 가장 최근 작업�
     const t = (id, startedAt) => ({ id, state: 'running', title: id, steps: [], startedAt, endedAt: null, readOnly: true });
     const body = {
         tasks: [
+            t('later-turn', '2026-11-29T01:05:00.000Z'),
             t('older', '2026-11-29T00:50:00.000Z'),
             t('newest', '2026-11-29T01:00:03.000Z'),
             t('just-after', '2026-11-29T01:00:01.000Z')
@@ -148,8 +191,11 @@ test('BT-9 목록에서 도구를 부른 뒤에 시작한 가장 최근 작업�
     assert.equal(pickConversationTask({ tasks: [t('older', '2026-11-29T00:50:00.000Z')] }, { since }), null);
     // 시계가 조금 어긋나도(브라우저 시계가 몇 초 빠름) 찾는다
     assert.equal(pickConversationTask({ tasks: [t('skewed', '2026-11-29T00:59:55.000Z')] }, { since }).id, 'skewed');
-    // 부른 시각을 모르면 가장 최근 것, 배열로 와도 읽는다
-    assert.equal(pickConversationTask([t('a', '2026-11-29T00:00:00Z'), t('b', '2026-11-29T00:01:00Z')], {}).id, 'b');
+    // 배열로 와도 읽는다
+    assert.equal(pickConversationTask([t('a', '2026-11-29T01:00:01Z'), t('b', '2026-11-29T01:00:02Z')], { since }).id, 'b');
+    // 부른 시각을 모르면 고르지 않는다 — 아무 작업에나 붙지 않고 tool_end 를 기다린다
+    assert.equal(pickConversationTask(body, {}), null);
+    assert.equal(pickConversationTask(body, { since: 'not a time' }), null);
     // 비었거나 이상한 응답
     assert.equal(pickConversationTask({ tasks: [] }, { since }), null);
     assert.equal(pickConversationTask({ tasks: [{ id: '../x', startedAt: since }] }, { since }), null);
