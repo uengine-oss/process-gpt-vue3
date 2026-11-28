@@ -117,6 +117,63 @@ export function humanQuestionText(data) {
 }
 
 /**
+ * 질문 위에 보일 사정 — 무슨 일이 있었는지, 왜 묻는지.
+ *
+ * deepagents 는 요청대로 할 수 없으면 멈추고 그 사정을 `context` 에 싣는다. 질문만 보이면
+ * 사람은 왜 묻는지 모른 채 답해야 한다. 질문과 같은 글이면 두 번 보이지 않게 비운다.
+ */
+export function humanQuestionContext(data) {
+    const context = String(data?.context ?? '').trim();
+    if (!context) return '';
+    return context === humanQuestionText(data).trim() ? '' : context;
+}
+
+/**
+ * 고를 길. 문자열 목록도, `{label, description}` 목록도 받는다.
+ *
+ * deepagents 는 `type: 'text'` 에 객체 선택지를 싣는다. type 이 'select' 일 때만, 문자열로만
+ * 그리면 선택지가 통째로 사라지거나 `[object Object]` 로 보인다. 이름이 없는 것과 같은 이름이
+ * 또 나온 것은 뺀다 — 고르면 그 이름이 답으로 가므로 같은 이름 둘은 구별되지 않는다.
+ *
+ * @returns {Array<{label: string, description: string}>}
+ */
+export function humanQuestionOptions(data) {
+    const list = Array.isArray(data?.options) ? data.options : [];
+    const seen = new Set();
+    const out = [];
+    for (const o of list) {
+        let label = '';
+        let description = '';
+        if (typeof o === 'string' || typeof o === 'number') {
+            label = String(o).trim();
+        } else if (o && typeof o === 'object') {
+            const name = o.label ?? o.text ?? o.value;
+            label = typeof name === 'string' || typeof name === 'number' ? String(name).trim() : '';
+            description = typeof o.description === 'string' ? o.description.trim() : '';
+        }
+        if (!label || seen.has(label)) continue;
+        seen.add(label);
+        out.push({ label, description });
+    }
+    return out;
+}
+
+/**
+ * human_asked 이벤트 → 질문 카드가 그릴 값.
+ *
+ * 선택지는 type 과 상관없이 싣는다. 고르면 그 이름(label)이 답이 되고, 답은 늘 같은 길
+ * (human_response 이벤트 + resumePatchForAnswer)로 간다 — 고른 것과 적은 것을 따로 보내지 않는다.
+ */
+export function humanQueryDataOf(data) {
+    return {
+        type: String(data?.type || 'text'),
+        text: humanQuestionText(data),
+        context: humanQuestionContext(data),
+        options: humanQuestionOptions(data)
+    };
+}
+
+/**
  * 질문 카드에 답했을 때 작업을 다시 진행시키는 갱신. 그럴 필요가 없으면 null.
  *
  * 에이전트 실행이 질문을 남기고 끝난 작업은 `draft_status = 'HUMAN_ASKED'` 로

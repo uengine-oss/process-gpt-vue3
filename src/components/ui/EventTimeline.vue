@@ -57,44 +57,65 @@
                                 <div class="role-pill">{{ item.payload.role }}</div>
                             </div>
                             <div class="query-content">
+                                <!-- 무슨 일이 있었는지 · 왜 묻는지(deepagents 의 context). 질문만 보이면 왜 묻는지 모른다 -->
+                                <!-- prettier-ignore -->
+                                <p v-if="item.payload.humanQueryData.context" class="query-context" data-testid="human-query-context">{{ item.payload.humanQueryData.context }}</p>
                                 <p class="query-question">{{ item.payload.humanQueryData.text || $t('agentMonitor.requestContent') }}</p>
-                                <div v-if="!item.payload.isCompleted && item.payload.humanQueryData.type === 'text'" class="input-field">
-                                    <input
-                                        v-model.trim="humanQueryAnswers[item.payload.id]"
-                                        class="query-input"
-                                        type="text"
-                                        :placeholder="$t('agentMonitor.inputAnswer')"
-                                    />
-                                </div>
-                                <div
-                                    v-else-if="!item.payload.isCompleted && item.payload.humanQueryData.type === 'select'"
-                                    class="input-field"
-                                >
-                                    <!-- 선택지는 한눈에 보이게 버튼으로(네이티브 select 는 고르기 전까지 빈 칸으로 보였다) -->
-                                    <div class="query-options" role="radiogroup" :aria-label="$t('agentMonitor.selectAnswer')">
+                                <div v-if="!item.payload.isCompleted && hasQueryInput(item.payload)" class="input-field">
+                                    <!--
+                                        고를 길은 type 과 상관없이 보인다 — deepagents 는 type 'text' 에 선택지를 싣는다.
+                                        한눈에 보이게 버튼으로(네이티브 select 는 고르기 전까지 빈 칸으로 보였다).
+                                        고르면 그 이름이 답이 되고, 답은 질문 카드의 같은 길로 간다.
+                                    -->
+                                    <div
+                                        v-if="item.payload.humanQueryData.options.length"
+                                        class="query-options"
+                                        role="radiogroup"
+                                        :aria-label="$t('agentMonitor.selectAnswer')"
+                                        data-testid="human-query-options"
+                                    >
                                         <button
                                             v-for="opt in item.payload.humanQueryData.options"
-                                            :key="opt"
+                                            :key="opt.label"
                                             type="button"
                                             role="radio"
                                             class="query-option"
-                                            :class="{ 'query-option--active': humanQueryAnswers[item.payload.id] === opt }"
-                                            :aria-checked="humanQueryAnswers[item.payload.id] === opt"
-                                            @click="humanQueryAnswers[item.payload.id] = opt"
+                                            :class="{ 'query-option--active': humanQueryAnswers[item.payload.id] === opt.label }"
+                                            :aria-checked="humanQueryAnswers[item.payload.id] === opt.label"
+                                            @click="humanQueryAnswers[item.payload.id] = opt.label"
                                         >
                                             <v-icon size="16">{{
-                                                humanQueryAnswers[item.payload.id] === opt ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank'
+                                                humanQueryAnswers[item.payload.id] === opt.label
+                                                    ? 'mdi-radiobox-marked'
+                                                    : 'mdi-radiobox-blank'
                                             }}</v-icon>
-                                            <span>{{ opt }}</span>
+                                            <span class="query-option__text">
+                                                <span class="query-option__label">{{ opt.label }}</span>
+                                                <span v-if="opt.description" class="query-option__desc">{{ opt.description }}</span>
+                                            </span>
                                         </button>
                                     </div>
                                     <!-- 고른 이유·기준(선택) — 에이전트가 판단 사례·규칙으로 남긴다(spec 019) -->
                                     <textarea
+                                        v-if="isSelectWithOptions(item.payload)"
                                         v-model.trim="humanQueryComments[item.payload.id]"
                                         class="query-input query-comment"
                                         rows="2"
                                         :placeholder="$t('agentMonitor.inputComment')"
                                     ></textarea>
+                                    <!-- 고르지 않고 직접 적어도 된다. 고른 이름이 여기 채워지므로 보내는 답이 그대로 보인다 -->
+                                    <input
+                                        v-else
+                                        v-model.trim="humanQueryAnswers[item.payload.id]"
+                                        class="query-input"
+                                        type="text"
+                                        data-testid="human-query-answer"
+                                        :placeholder="
+                                            item.payload.humanQueryData.options.length
+                                                ? $t('agentMonitor.inputAnswerOrPick')
+                                                : $t('agentMonitor.inputAnswer')
+                                        "
+                                    />
                                 </div>
                                 <div
                                     v-else-if="!item.payload.isCompleted && item.payload.humanQueryData.type === 'confirm'"
@@ -950,8 +971,18 @@ export default {
             const answer = payload?.humanResponse?.data?.answer;
             const type = payload?.humanQueryData?.type;
             if (!answer) return '';
-            if (type === 'text' || type === 'select') return String(answer);
+            if (type === 'text' || type === 'select' || payload?.humanQueryData?.options?.length) return String(answer);
             return '';
+        },
+        /** 답을 적거나 고를 칸이 있는가. 확인만 받는 질문(confirm)도 고를 길이 있으면 보인다. */
+        hasQueryInput(payload) {
+            const query = payload?.humanQueryData || {};
+            return query.type !== 'confirm' || (Array.isArray(query.options) && query.options.length > 0);
+        },
+        /** 예전 선택형(select) — 고른 뒤 이유·기준을 따로 적는다(spec 019). 그 밖에는 답 칸 하나다. */
+        isSelectWithOptions(payload) {
+            const query = payload?.humanQueryData || {};
+            return query.type === 'select' && Array.isArray(query.options) && query.options.length > 0;
         },
         getDisplayName(task) {
             if (task.isHumanAsked) {
@@ -3084,5 +3115,44 @@ export default {
     border-color: rgb(var(--v-theme-primary));
     background: rgba(var(--v-theme-primary), 0.08);
     font-weight: 600;
+}
+/* 선택지 이름 아래 한 줄 설명(deepagents 의 description) */
+.query-option .v-icon {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    margin-top: 1px;
+}
+.query-option__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.query-option__label {
+    overflow-wrap: anywhere;
+}
+.query-option__desc {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--cds-text-secondary, rgba(15, 23, 42, 0.6));
+    overflow-wrap: anywhere;
+}
+/* 고를 길 아래 직접 적는 칸 */
+.query-options + .query-input {
+    margin-top: 8px;
+}
+/* 무슨 일이 있었는지 · 왜 묻는지 — 질문보다 한 단계 옅게, 줄바꿈은 그대로 */
+.query-context {
+    margin: 0 0 8px 0;
+    padding: 8px 10px;
+    border-left: 3px solid var(--cds-border, rgba(15, 23, 42, 0.16));
+    border-radius: 4px;
+    background: var(--cds-surface-2, rgba(15, 23, 42, 0.03));
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--cds-text-secondary, rgba(15, 23, 42, 0.7));
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 </style>

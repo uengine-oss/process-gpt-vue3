@@ -131,3 +131,89 @@ test('RS-6.2 결과 화면 피드백은 revision 으로 표시하고 기존 필�
     assert.equal(FEEDBACK_KIND_REVISION, 'revision');
     assert.equal(revisionFeedbackEntry('x').user_id, null);
 });
+
+// ---------------------------------------------------------------------------
+// 질문 카드가 질문을 통째로 보인다 — 사정(context) · 질문 · 고를 길(options)
+//
+// deepagents 는 요청대로 할 수 없으면 멈추고 request_human_input 으로 묻는다
+// (executor.py: {"question", "context", "options":[{label, description}], "type":"text"}).
+// 카드가 context 를 버리고 type 'select' 일 때만 문자열 선택지를 그리면, 사람은 왜 묻는지도
+// 무엇을 고를 수 있는지도 모른 채 빈 칸에 답해야 한다.
+// ---------------------------------------------------------------------------
+
+import { humanQueryDataOf, humanQuestionContext, humanQuestionOptions } from './index.js';
+
+// deepagents 가 human_asked 이벤트에 싣는 실제 모양
+const DEEPAGENTS_ASKED = {
+    question: '어느 쪽으로 진행할까요?',
+    context: '요청하신 거래처 목록 페이지는 로그인이 필요해 읽지 못했습니다.\n저장된 로그인을 쓸 수 없는 작업입니다.',
+    options: [
+        { label: '공개 자료로만 정리', description: '홈페이지 공개 정보만 씁니다' },
+        { label: '파일을 올려 주시면 그걸로', description: '' },
+        { label: '이번 단계는 건너뛰기' }
+    ],
+    multi_select: false,
+    type: 'text',
+    run_state: { pending_field: 'human_response', tool_name: 'request_human_input' }
+};
+
+test('HQ-1 deepagents 질문은 사정 · 질문 · 고를 길을 모두 싣는다(type 이 text 여도)', () => {
+    const q = humanQueryDataOf(DEEPAGENTS_ASKED);
+    assert.equal(q.type, 'text');
+    assert.equal(q.text, '어느 쪽으로 진행할까요?');
+    assert.equal(q.context, DEEPAGENTS_ASKED.context);
+    assert.deepEqual(q.options, [
+        { label: '공개 자료로만 정리', description: '홈페이지 공개 정보만 씁니다' },
+        { label: '파일을 올려 주시면 그걸로', description: '' },
+        { label: '이번 단계는 건너뛰기', description: '' }
+    ]);
+});
+
+test('HQ-2 선택지 이름은 label → text → value 순으로 읽고, 문자열도 받는다', () => {
+    assert.deepEqual(
+        humanQuestionOptions({ options: ['예', { text: '아니오' }, { value: '보류' }, { value: 3 }, { label: '라벨', text: '무시' }] }).map(
+            (o) => o.label
+        ),
+        ['예', '아니오', '보류', '3', '라벨']
+    );
+});
+
+test('HQ-3 이름이 없거나 겹치는 선택지는 뺀다 — 고르면 이름이 답이라 구별되지 않는다', () => {
+    const opts = humanQuestionOptions({
+        options: [null, '', '  ', {}, { label: '  ' }, { description: '설명만' }, 'A', ' A ', { label: 'A' }, { label: { x: 1 } }]
+    });
+    assert.deepEqual(opts, [{ label: 'A', description: '' }]);
+    assert.deepEqual(humanQuestionOptions({}), []);
+    assert.deepEqual(humanQuestionOptions({ options: 'A,B' }), []);
+    assert.deepEqual(humanQuestionOptions(null), []);
+});
+
+test('HQ-4 사정이 없거나 질문과 같은 글이면 비운다 — 같은 말이 두 번 보이지 않게', () => {
+    assert.equal(humanQuestionContext({ question: '진행할까요?' }), '');
+    assert.equal(humanQuestionContext({ question: '진행할까요?', context: '  진행할까요?  ' }), '');
+    assert.equal(humanQuestionContext({ question: '진행할까요?', context: '   ' }), '');
+    assert.equal(humanQuestionContext({ question: '진행할까요?', context: '  로그인이 필요했습니다  ' }), '로그인이 필요했습니다');
+    assert.equal(humanQuestionContext(null), '');
+});
+
+test('HQ-5 예전 선택형(select · 문자열 선택지)과 type 없는 질문도 그대로 읽는다', () => {
+    assert.deepEqual(humanQueryDataOf({ type: 'select', text: '고르세요', options: ['예', '아니오'] }), {
+        type: 'select',
+        text: '고르세요',
+        context: '',
+        options: [
+            { label: '예', description: '' },
+            { label: '아니오', description: '' }
+        ]
+    });
+    assert.deepEqual(humanQueryDataOf(undefined), { type: 'text', text: '', context: '', options: [] });
+});
+
+test('HQ-6 고른 선택지의 이름이 답이 되어 같은 길(human_answer · FB_REQUESTED)로 간다', () => {
+    const picked = humanQueryDataOf(DEEPAGENTS_ASKED).options[0].label;
+    const patch = resumePatchForAnswer({ draft_status: 'HUMAN_ASKED', feedback: [] }, picked, { userId: 'u1', at: 't' });
+    assert.deepEqual(patch, {
+        feedback: [{ time: 't', content: '공개 자료로만 정리', user_id: 'u1', kind: 'human_answer' }],
+        draft_status: 'FB_REQUESTED'
+    });
+});

@@ -1,4 +1,4 @@
-import { humanQuestionText } from '@/shared/hitlFeedback/index.js';
+import { humanQueryDataOf } from '@/shared/hitlFeedback/index.js';
 import { failedJobIds, isEmptyCompletion, toolUsageByJob } from '@/shared/agentTimeline/index.js';
 
 /**
@@ -109,11 +109,8 @@ export default {
                         isCrewCompleted: false,
                         agentProfile: data?.agent_profile || null,
                         isHumanAsked: true,
-                        humanQueryData: {
-                            type: data?.type || 'text',
-                            options: Array.isArray(data?.options) ? data.options : [],
-                            text: humanQuestionText(data)
-                        },
+                        // 사정(context) · 질문 · 고를 길(options) — 선택지는 type 과 상관없이 싣는다
+                        humanQueryData: humanQueryDataOf(data),
                         humanResponse: response,
                         eventRow: e
                     });
