@@ -3180,7 +3180,10 @@
     "Checkpoints": {
         "checkpoints": "체크포인트",
         "pleaseCheckAll": "체크포인트를 모두 확인해주세요.",
-        "checkBottomArea": "작업영역 하단의 체크포인트를 확인해 주세요."
+        "checkBottomArea": "작업영역 하단의 체크포인트를 확인해 주세요.",
+        "agentHandedOver": "에이전트의 결과가 체크포인트 {total}개 가운데 {unmet}개를 채우지 못해 초안으로 넘어왔어요. 확인하고 모두 체크한 뒤 제출해 주세요.",
+        "agentMet": "에이전트 판단: 채움",
+        "agentUnmet": "에이전트 판단: 못 채움"
     },
     "auth": {
         "emailRateLimitExceeded": "연결된 Supabase 의 SMTP 설정을 변경하여 이메일 전송 한도를 변경하거나 잠시 뒤에 다시 시도해주세요.\n\nSMTP 설정은 Supabase 대시보드의 Project Settings > Authentication > SMTP Settings 섹션에서 확인하실 수 있습니다.",

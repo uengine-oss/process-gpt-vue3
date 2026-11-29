@@ -4,9 +4,10 @@
  * 딥 에이전트는 폼 값과 따로, 작업 이벤트(task_completed)에 사람이 읽을 요약(agent_summary)과
  * 고른 전문 에이전트(team_agent_ids)를 싣는다. 요약은 결과 폼 위 안내 상자로 보여 주고,
  * 두 값 모두 폼 값이 아니므로 폼에 채우지 않는다.
+ * 체크포인트 판단(checkpointCheck — shared/checkpointCheck)도 초안에 실리지만 폼 값이 아니다.
  */
 
-export const AGENT_META_KEYS = ['agent_summary', 'team_agent_ids'];
+export const AGENT_META_KEYS = ['agent_summary', 'team_agent_ids', 'checkpointCheck'];
 
 function dataOf(event) {
     const d = event?.data;

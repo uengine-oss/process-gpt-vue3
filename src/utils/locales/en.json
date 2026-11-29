@@ -3165,7 +3165,10 @@
     "Checkpoints": {
         "checkpoints": "Checkpoints",
         "pleaseCheckAll": "Please check all checkpoints.",
-        "checkBottomArea": "Please review the checkpoints at the bottom of the work area."
+        "checkBottomArea": "Please review the checkpoints at the bottom of the work area.",
+        "agentHandedOver": "The agent's result missed {unmet} of {total} checkpoints, so it came to you as a draft. Review it, check every item, then submit.",
+        "agentMet": "Agent's judgement: met",
+        "agentUnmet": "Agent's judgement: not met"
     },
     "auth": {
         "emailRateLimitExceeded": "Please change the SMTP settings of the connected Supabase to adjust the email sending limit or try again later.\n\nYou can find the SMTP settings in the Supabase dashboard under Project Settings > Authentication > SMTP Settings.",
