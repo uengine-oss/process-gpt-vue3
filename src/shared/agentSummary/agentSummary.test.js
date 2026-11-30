@@ -48,3 +48,11 @@ test('에이전트 초안에서 폼 값을 꺼낸다(다시 열어도 보이게)
     assert.equal(agentDraftValues({}, 'f'), null);
 });
 
+test('체크포인트 판단은 폼 값이 아니다(체크포인트를 못 채워 넘어온 초안)', () => {
+    const checkpointCheck = { met: [], unmet: ['견적 금액이 있다'], notes: { '견적 금액이 있다': '비어 있다' } };
+    const draft = { quote_form: { customer: 'ACME' }, agent_summary: '요약', checkpointCheck };
+    assert.deepEqual(agentDraftValues(draft, 'quote_form'), { customer: 'ACME' });
+    assert.deepEqual(agentDraftValues(draft, 'other_id'), { customer: 'ACME' }, '폼 키 하나면 id 가 달라도');
+    assert.deepEqual(agentDraftValues({ result: '본문', checkpointCheck }, 'f'), { result: '본문' });
+});
+
