@@ -1404,6 +1404,20 @@
                                                                                 :launch="launch"
                                                                             />
                                                                         </div>
+                                                                        <!-- 에이전트가 부린 Lite 브라우저 작업: 상태 · 최근 단계 · 최근 화면 · 멈추기 -->
+                                                                        <div
+                                                                            v-if="getBrowserTasks(message).length"
+                                                                            class="chat-browser-tasks mt-2"
+                                                                        >
+                                                                            <BrowserTaskCard
+                                                                                v-for="bt in getBrowserTasks(message)"
+                                                                                :key="`browser-task-${bt.key}`"
+                                                                                :task-id="bt.taskId"
+                                                                                :since="bt.since"
+                                                                                :exclude="bt.others"
+                                                                                :conversation-id="browserTaskConversationId"
+                                                                            />
+                                                                        </div>
                                                                         <div
                                                                             class="d-flex align-center"
                                                                             :class="{ 'mt-2': getToolCallList(message).length }"
@@ -1555,6 +1569,20 @@
                                                                                     :key="`launch-${index}-${lIdx}`"
                                                                                     :launch="launch"
                                                                                     settled
+                                                                                />
+                                                                            </div>
+                                                                            <!-- 에이전트가 부린 Lite 브라우저 작업 — 끝난 뒤에도 대화에 카드로 남는다 -->
+                                                                            <div
+                                                                                v-if="chatRoomMode && getBrowserTasks(message).length"
+                                                                                class="chat-browser-tasks mb-2"
+                                                                            >
+                                                                                <BrowserTaskCard
+                                                                                    v-for="bt in getBrowserTasks(message)"
+                                                                                    :key="`browser-task-${bt.key}`"
+                                                                                    :task-id="bt.taskId"
+                                                                                    :since="bt.since"
+                                                                                    :exclude="bt.others"
+                                                                                    :conversation-id="browserTaskConversationId"
                                                                                 />
                                                                             </div>
                                                                             <!-- 첨부(이미지/파일): content가 비어도 메시지로 렌더링 + 답장 가능 -->
@@ -3624,6 +3652,8 @@ import OpenUiRenderer from '@/components/openui/OpenUiRenderer.vue';
 import CitationViewer from '@/components/knowledge/citation/CitationViewer.vue';
 import { withKbCitations } from '@/components/knowledge/citation/kbCitations';
 import ProcessLaunchCard from '@/components/chat/ProcessLaunchCard.vue';
+import BrowserTaskCard from '@/components/chat/BrowserTaskCard.vue';
+import { browserTasksOf, isBrowserTaskTool } from '@/shared/browserTask';
 import { isExecuteProcessTool, processLaunchesOf } from '@/shared/processLaunch';
 
 import BackendFactory from '@/components/api/BackendFactory';
@@ -3645,6 +3675,8 @@ const backend = BackendFactory.createBackend();
 const _toolCallListCache = new WeakMap();
 // getProcessLaunches() 캐시 — 같은 이유로, 실행 도구의 상태 · 결과 길이가 바뀔 때만 다시 읽는다.
 const _processLaunchCache = new WeakMap();
+// getBrowserTasks() 캐시 — 브라우저 도구의 상태 · 결과 길이가 바뀔 때만 다시 읽는다.
+const _browserTaskCache = new WeakMap();
 
 export default {
     components: {
@@ -3660,7 +3692,8 @@ export default {
         DetailComponent,
         AgentMessagePanel,
         OpenUiRenderer,
-        ProcessLaunchCard
+        ProcessLaunchCard,
+        BrowserTaskCard
     },
     mixins: [ProgressAnimated, ScrollBottomHandle, storageUrlMixin],
     props: {
@@ -4189,6 +4222,10 @@ export default {
         }
     },
     computed: {
+        /** 브라우저 작업 카드가 Lite 에 묻는 대화 — deepagents 가 conversation_id 로 넘기는 채팅방 id 와 같다 */
+        browserTaskConversationId() {
+            return String((this.currentChatRoom && this.currentChatRoom.id) || this.chatRoomId || '');
+        },
         /**
          * 오케스트레이션(기본/딥 에이전트) 선택 필드를 노출할 화면인지.
          *
@@ -5054,6 +5091,26 @@ export default {
             if (cached && cached.sig === sig) return cached.result;
             const result = processLaunchesOf({ toolCalls: launches });
             _processLaunchCache.set(message, { sig, result });
+            return result;
+        },
+        /**
+         * 이 메시지에서 에이전트가 부린 Lite 브라우저 작업(browser_task · browser_task_wait) — 작업 카드로 그린다.
+         * tool_start 에서 바로 카드가 생기고, 작업 id 를 모르면 카드가 이 대화의 작업 목록에서 찾는다(shared/browserTask).
+         * 도구 기록이 메시지와 함께 저장되므로 다시 열어도 같은 카드다. others: 다른 카드가 이미 맡은 작업 id 들.
+         */
+        getBrowserTasks(message) {
+            if (!message || typeof message !== 'object' || !Array.isArray(message.toolCalls)) return [];
+            const calls = message.toolCalls.filter((t) => t && isBrowserTaskTool(t.name));
+            if (!calls.length) return [];
+            const sig = calls
+                .map((t) => `${t.status || ''}:${typeof t.output === 'string' ? t.output.length : t.output ? 1 : 0}`)
+                .join(',');
+            const cached = _browserTaskCache.get(message);
+            if (cached && cached.sig === sig) return cached.result;
+            const tasks = browserTasksOf({ toolCalls: calls });
+            const known = tasks.map((t) => t.taskId).filter(Boolean);
+            const result = tasks.map((t) => ({ ...t, others: known.filter((id) => id !== t.taskId) }));
+            _browserTaskCache.set(message, { sig, result });
             return result;
         },
         hasRunningTool(message) {
@@ -8131,6 +8188,11 @@ pre {
 .chat-tool-activity {
     margin: 2px 0 8px;
     border-radius: 8px;
+}
+/* 에이전트가 부린 브라우저 작업 카드들(BrowserTaskCard) */
+.chat-browser-tasks {
+    display: grid;
+    gap: 8px;
 }
 .chat-tool-activity__summary {
     list-style: none;

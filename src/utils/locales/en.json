@@ -3771,12 +3771,37 @@
         "submitted": "Submitted",
         "submitProcessing": "Processing submission"
     },
+    "browserTaskCard": {
+        "title": "Browser task",
+        "readOnlyNote": "This task only reads pages and can't use saved logins.",
+        "stop": "Stop",
+        "stopping": "Stopping…",
+        "stopFailed": "Couldn't stop it. Please try again in a moment.",
+        "unavailable": "Can't show progress.",
+        "noFrame": "No screen yet",
+        "screenshotAlt": "Latest screen of the browser task",
+        "steps": "Latest steps",
+        "options": "Choices",
+        "files": "Files",
+        "state": {
+            "starting": "Starting",
+            "running": "Running",
+            "queued": "Waiting in line",
+            "waiting": "Waiting for an answer",
+            "done": "Done",
+            "failed": "Failed",
+            "needsReview": "Needs review",
+            "stopped": "Stopped",
+            "unknown": "Checking"
+        }
+    },
     "agentMonitor": {
         "ownerOnly": "Only the assignee can hand this task to an agent. When an agent works on it, its progress appears here.",
         "accept": "Accept",
         "request": "Request",
         "requestContent": "Request content has been sent.",
         "inputAnswer": "Enter your answer",
+        "inputAnswerOrPick": "Pick one above or type your own answer",
         "inputComment": "Reason or rule for your choice (optional)",
         "selectAnswer": "Select",
         "continue": "Please click the check button to continue.",
