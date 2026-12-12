@@ -98,7 +98,12 @@ export function convertLegacyProcessDefinitionToElements(definition) {
                 role: gateway.role || '',
                 source: '',
                 type: typeMapping[gateway.type] || 'ExclusiveGateway',
-                description: gateway.description || '분기점'
+                description: gateway.description || '분기점',
+                // 분기 판단 근거(폼 칸)와 조건을 XML 까지 넘긴다 — 빠지면 편집기 저장(XML → 정의) 때 사라진다.
+                ...(Array.isArray(gateway.conditionData) && gateway.conditionData.length > 0
+                    ? { conditionData: gateway.conditionData.slice() }
+                    : {}),
+                ...(gateway.condition ? { condition: gateway.condition } : {})
             });
         });
     }
