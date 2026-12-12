@@ -3939,7 +3939,12 @@
         "availableTools": "Available Tools",
         "noToolsFound": "No tools found",
         "toolsAvailable": "{count} tools available",
-        "serverNotFound": "MCP server configuration not found"
+        "serverNotFound": "MCP server configuration not found",
+        "importAdded": "Added {count} MCP server(s): {names}",
+        "importSkippedExisting": "Skipped existing name(s): {names} — open that server in the list to change it.",
+        "importInvalid": "Ignored (server config is not an object): {names}",
+        "importNoServers": "No servers to add. Paste JSON shaped like {'{'}\"mcpServers\": {'{'}\"name\": {'{'}…{'}'}{'}'}{'}'}.",
+        "importFailed": "Could not add the MCP server(s). Please try again later."
     },
     "MCPEnvSecret": {
         "mcpEnvironments": "MCP Environments",

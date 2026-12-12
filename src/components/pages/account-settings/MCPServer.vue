@@ -261,6 +261,7 @@ import BackendFactory from '@/components/api/BackendFactory';
 import { useMcpEditorStore } from '@/stores/mcpEditor';
 import mcpValidatorService from '@/services/McpValidatorService';
 import McpValidationResult from './McpValidationResult.vue';
+import { extractMcpServers, planMcpImport, escapeHtml } from './mcpServerImport.js';
 
 const backend = BackendFactory.createBackend();
 
@@ -418,14 +419,7 @@ export default {
         notifyJsonError(error) {
             const detail = (error && error.message) || '';
             const message = `JSON 형식이 올바르지 않습니다. 내용을 확인해 주세요.${detail ? `\n(${detail})` : ''}`;
-            const app = window.$app_;
-            if (app) {
-                app.snackbarMessage = message;
-                app.snackbarColor = 'error';
-                app.snackbar = true;
-            } else {
-                alert(message);
-            }
+            this.notify(message, 'error');
         },
 
         /** 편집기 내용이 유효한 JSON 이면 들여쓰기를 정리한다. (유효하지 않으면 사용자의 입력을 건드리지 않음) */
@@ -742,6 +736,20 @@ export default {
             if (server.type === 'url' || server.type === 'sse' || server.type === 'http') return 'Web Service';
             return 'Custom Server';
         },
+        /**
+         * 화면 위 알림(스낵바). 앱 셸의 스낵바는 v-html 로 그리므로 글을 이스케이프하고 줄바꿈만 <br> 로 바꾼다
+         * (서버 이름 · JSON 오류 문구에는 사용자가 붙여 넣은 글이 들어간다). 앱 셸이 없으면 alert 로 대신한다.
+         */
+        notify(message, color = 'success') {
+            const app = window.$app_;
+            if (app) {
+                app.snackbarMessage = escapeHtml(message).replace(/\n/g, '<br>');
+                app.snackbarColor = color;
+                app.snackbar = true;
+            } else {
+                alert(message);
+            }
+        },
         async saveNewMCP() {
             if (!this.newJsonText.trim()) return;
 
@@ -756,64 +764,36 @@ export default {
                     return;
                 }
 
-                // mcpServers 구조가 있는 경우와 없는 경우를 구분하여 처리
-                let serverKey = '';
-                let newServer = {};
+                // 붙여 넣은 JSON 의 서버를 모두 꺼낸다(예전에는 mcpServers 의 첫 서버만 저장하고 나머지를 버렸다).
+                const { servers, invalid } = extractMcpServers(parsedJson);
+                const { merged, added, skipped } = planMcpImport(this.mcpServers, servers);
 
-                if (parsedJson.mcpServers) {
-                    // mcpServers 구조가 있는 경우
-                    const mcpServers = parsedJson.mcpServers;
-                    serverKey = Object.keys(mcpServers)[0];
-                    if (!serverKey) {
-                        serverKey = `custom-server-${Date.now()}`;
-                    }
-
-                    let serverData = mcpServers[serverKey];
-
-                    // serverData 안에 또 mcpServers가 중첩되어 있는 경우 처리
-                    if (serverData.mcpServers) {
-                        // 중첩된 구조에서 실제 서버 데이터 추출
-                        const nestedKey = Object.keys(serverData.mcpServers)[0];
-                        if (nestedKey) {
-                            serverKey = nestedKey; // 실제 서버 키로 업데이트
-                            serverData = serverData.mcpServers[nestedKey];
-                        }
-                    }
-
-                    // 모든 속성을 그대로 복사하고, enabled 기본값만 설정
-                    newServer = {
-                        ...serverData,
-                        enabled: serverData.enabled !== undefined ? serverData.enabled : true
-                    };
-                } else {
-                    // mcpServers 구조가 없는 경우 (직접 서버 설정)
-                    serverKey = `custom-server-${Date.now()}`;
-
-                    // 모든 속성을 그대로 복사하고, enabled 기본값만 설정
-                    newServer = {
-                        ...parsedJson,
-                        enabled: parsedJson.enabled !== undefined ? parsedJson.enabled : true
-                    };
+                if (added.length === 0) {
+                    // 저장할 것이 없으면 창을 그대로 두어 이름을 고쳐 다시 추가할 수 있게 한다.
+                    const reasons = [];
+                    if (skipped.length) reasons.push(this.$t('MCPServer.importSkippedExisting', { names: skipped.join(', ') }));
+                    if (invalid.length) reasons.push(this.$t('MCPServer.importInvalid', { names: invalid.join(', ') }));
+                    this.notify(reasons.length ? reasons.join('\n') : this.$t('MCPServer.importNoServers'), 'warning');
+                    return;
                 }
 
-                const updatedServers = {
-                    ...this.mcpServers,
-                    [serverKey]: newServer
-                };
-                const dataToSave = {
-                    mcpServers: updatedServers
-                };
+                await backend.setMCPByTenant({ mcpServers: merged });
+                this.mcpServers = merged;
+                added.forEach((key) => {
+                    if (merged[key].enabled) this.autoValidateServer(key, merged[key]);
+                });
 
-                await backend.setMCPByTenant(dataToSave);
-                this.mcpServers = updatedServers;
-                if (newServer.enabled) {
-                    this.autoValidateServer(serverKey, newServer);
-                }
+                const lines = [this.$t('MCPServer.importAdded', { count: added.length, names: added.join(', ') })];
+                if (skipped.length) lines.push(this.$t('MCPServer.importSkippedExisting', { names: skipped.join(', ') }));
+                if (invalid.length) lines.push(this.$t('MCPServer.importInvalid', { names: invalid.join(', ') }));
+                this.notify(lines.join('\n'), skipped.length || invalid.length ? 'warning' : 'success');
+
                 this.newJsonText = '';
                 this.selectedToolToAdd = null;
                 this.closeEdit();
             } catch (error) {
                 console.error('사용자 정의 서버 추가 중 오류:', error);
+                this.notify(this.$t('MCPServer.importFailed'), 'error');
             } finally {
                 this.adding = false;
             }
