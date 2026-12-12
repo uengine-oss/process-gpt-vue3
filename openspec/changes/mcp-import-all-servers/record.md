@@ -43,7 +43,15 @@
 - 겹치는 이름은 확인 창 없이 건너뛴다(design.md 결정 2). 덮어쓰기는 목록의 편집으로 — 알림에 그 길을 적었다.
 - 두 관리자가 동시에 추가하면 나중 저장이 이기는 성질은 예전과 같다(이 change 범위 밖).
 
+## PR
+
+- 초안 PR: https://github.com/uengine-oss/process-gpt-vue3/pull/264 (가지 `feat/mcp-import-all-servers`)
+
 ## 남은 것
 
 - 없음.
 - 검증 · 2026-12-13 07:02 · 단계 A+B · 통과 (verify.md)
+
+## 검수 요청
+
+- 검수 요청 · 2026-12-13 07:05
