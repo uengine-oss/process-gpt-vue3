@@ -79,6 +79,10 @@
 - 연결선 패널에서 있던 조건을 지우면 확장 속성에 빈 `condition` 이 남아 그 뜻대로 저장된다(화면 시험으로 확인).
   게이트웨이 패널은 예전처럼 저장할 때 `conditionData` 키를 늘 쓰므로, 패널이 판단 근거를 다시 모으며 줄인 값도 사용자 뜻으로 본다(design.md Risks).
 
+## PR
+
+- 초안 PR: https://github.com/uengine-oss/process-gpt-vue3/pull/265 (가지 `feat/keep-gateway-conditions-on-save`, 커밋 af13404d)
+
 ## 남은 것
 
 - 없음.
