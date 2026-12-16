@@ -114,6 +114,8 @@
 - 장면 사진: `openspec/specs/process-definition-editing/e2e/results/keep-gateway-conditions-demo-ko-frame-01~06.webp`(프로세스 화면 · 참조 정보 · 조건 입력 · 저장된 정의 카드 · 다시 연 조건 · 지운 조건). 시험 사진은 `keep-gateway-conditions-on-save/real-app-1217/`(위 「시험」).
 - 12-15 공장 회차 영상(격리 시험 화면 사진 + macOS 목소리)은 쓰지 않았다. 그 로컬 사본(`factory-1215/media/keep-gateway-conditions-on-save/`)은 아래 제작 파일 삭제에 포함했다.
 
+- 제작 파일 삭제 · 2026-12-17 07:36 · 지운 곳 19곳 · 약 226MB — `pgpt-pro/demo/product/keep-gateway-conditions-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본) · `keep-gateway-conditions-explain-ko/`, `pgpt-pro/demo/explain/` 의 `diagrams/keep-gateway-conditions-ko-*.html` · `extra/keep-gateway-conditions-ko-*.png` · `narration/keep-gateway-conditions-ko/` · `preview/keep-gateway-conditions-ko/` · `out/00-keep-gateway-conditions-ko.*` · `scripts/keep-gateway-conditions-ko.json`, 녹화용 빌드 · 시연 정의 스크립트 · 업로드 기록이 든 scratch(`worktrees/pgfix-1213/scratch/kgc-video/`), 12-15 공장 사본 `factory-1215/media/keep-gateway-conditions-on-save/`. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(d62a4bd2)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진 · spec 은 남겼고, 로컬 DB 의 시험 · 시연 정의(`kgc-*`)와 딸린 행도 지웠다(새 데모 계정은 만들지 않음 — 시험 테넌트 oqtfix 의 시험 관리자 계정을 씀).
+
 ## 영상 요청
 
 - 영상 요청 · 2026-12-16 22:00 · PO · (글 없음)
