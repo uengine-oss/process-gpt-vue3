@@ -64,6 +64,17 @@
 - spec-check 뒤 고친 것: ① (출발, 도착) 대체 짝짓기를 생성기 꼴 id 에만 쓰도록 좁힘 + 단위 시험 1건(새로 그린 선 · 위 10건에 포함)
   ② 연결선 패널이 지운 조건을 빈 `condition` 으로 남기게 함 + 화면 시험 1건(위 두 번째 시험). 두 가지를 고친 뒤 화면 시험 두 개를 처음부터 다시 돌려 사진 01~12 를 새로 찍음.
 - 휴대폰 폭: 정의 편집기는 휴대폰 화면 대상이 아니어서 찍지 않았다(저장 변환은 같은 함수).
+- **12-17 실제 앱 재시험(영상 회차)** — 이 작업 트리를 `vite build` → `vite preview`(:5292, HMR 없음) · 로컬 Supabase · completion(기준 트리 main, `DEFAULT_TENANT_ID=oqtfix`, :8199 — 화면을 새로 열 때 호출하는 `/completion/set-tenant`)으로 띄우고,
+  로그인한 실제 화면에서 정의 체계도 → 정의 → ✏️ → 저장 → 다시 열기를 실행했다. 시험 정의는 가상으로 만든 「구매 요청 승인」(가나정밀, 게이트웨이 2 · 판단 근거 2 · 분기 연결선 4 중 반려 경로만 조건 없음,
+  XML은 수정 전 생성기가 만든 것).
+  - 시험에 추가한 항목(spec 파일만 수정): 시험 1b 「조건이 빈 연결선에 패널에서 새로 입력한 조건이 저장 뒤 정의에 남고, 다시 열어도 보인다」 · 좁은 창(1024, 밤 테마)에서 다시 열기 · 휴대폰 폭(390)에서는 편집기 대신 「PC에서 열어 주세요」 안내 ·
+    화면 크기 `E2E_VIEWPORT` · 선에서 누를 지점을 이름표에 가리지 않는 곳으로 선택(저장 뒤 이름표 위치가 바뀌어 두 번째 시험에서 선을 누르지 못했던 문제).
+  - 실행: `E2E_VIEWPORT=1280x720 E2E_NARROW_VIEWPORT=1024x768 E2E_PHONE_VIEWPORT=390x844 E2E_NEW_FLOW_ID=SequenceFlow_gw_approval_result_request_purchase E2E_NEW_CONDITION='팀장이 반려함' E2E_GATEWAY_ID=gw_amount_check E2E_FLOW_ID=SequenceFlow_gw_amount_check_team_approval …` → **5 passed (2.6m)**.
+  - 사진 `openspec/specs/process-definition-editing/e2e/results/keep-gateway-conditions-on-save/real-app-1217/` — PC 1280: `01`~`12`(앞선 시험과 같은 순서) · `n1`~`n3`(조건 입력 → 저장된 정의 JSON → 다시 열어도 보임),
+    좁은 창 1024 밤 테마: `w1`~`w3`, 휴대폰 390: `p1-phone-desktop-only`. 모두 직접 열어 확인함(빈 화면 · 넘침 · 가림 없음).
+  - 시험 · 녹화 뒤 정리: `kgc-*` 정의와 연결된 폼 · 버전 · 모델 색인 · 사용 기록 · 잠금 · 저장 시 생성된 프로세스 지도 행을 삭제하고 남은 행이 0임을 확인.
+  - 실제 화면에서 확인한 사항(이 change와 무관, 수정하지 않음): 대화로 생성한 정의의 **되돌아가는 연결선**(반려 → 앞 단계)은 생성기의 그림 좌표가 (0,0)-(0,0)이라 편집기에 그려지지 않고,
+    끝 이벤트가 앞 연결선 위에 놓이기도 한다(`BPMNXmlGenerator` 배치 — 시험 정의는 그림 좌표만 수정). 밤 테마에서 편집기 도구 막대의 배경이 밝은 회색으로 남는다.
 - 시험 뒤 정리: 시험 전용 테넌트에 만든 시험 정의(`c2fix-gw-*`)와 딸린 폼 · 버전 · 모델 색인 · 사용 기록 · 잠금 · 프로세스 지도(저장 때 생긴, 시험 정의만 든 행)를 지움 — 실행마다 지웠고 마지막에 남은 행 0 확인.
 
 ## 확인할 것
@@ -94,3 +105,16 @@
 ## 검수 요청
 
 - 검수 요청 · 2026-12-13 07:28
+
+## 영상
+
+- 데모(실제 앱 · 대역 없음): https://youtu.be/WlSEyH6fa-8 (1:58, 일부 공개, 가로 1920×1080). 이 작업 트리를 빌드한 Process GPT 화면(로컬 Supabase · completion)에 시험 관리자로 로그인해 정의 체계도 → 「구매 요청 승인」 → 「수정」 → 금액 기준 분기의 「참조 정보」(판단 근거: 구매 요청서 · 요청 금액) → 「500만 원 초과」 조건 → 조건이 비어 있는 반려 경로에 「팀장이 반려함」 입력 → 💾 → 버전 창의 「저장」 → 실행 엔진이 읽는 정의 JSON(DB에서 읽어 화면 위 카드로 표시 — 조건 4개 · 판단 근거 2개) → 정의 체계도에서 다시 열기(판단 근거 · 입력한 조건 그대로 유지) → 조건을 지우고 저장 → 다시 열어도 비어 있는 상태를 보여 주었다. 정의(가나정밀 — 지어낸 예시)는 대화로 생성한 정의와 같은 형태로 미리 넣었고, XML은 수정 전 생성기가 만든 것이다(그림 좌표만 손봄). 나레이션은 로컬 Qwen3-TTS(안치윤 복제).
+- 구현 설명: https://youtu.be/dhBs5kLExQE (3:25, 일부 공개). 문제(슬라이드) → 원인(저장 왕복 과정의 쓰기 · 읽기 두 곳의 허점) → 구성(바뀐 파일 일곱 개 · 새 모듈 branchConditions.js) → 저장 직전 판단 순서 → 새로 정한 사항 · 독립 검토에서 고친 사항을 정리한 표 → 실제 화면(데모 녹화의 저장된 정의 카드 · 다시 연 패널) → 시험 결과 → 남은 일 순서. 나레이션은 로컬 Qwen3-TTS.
+- 원본 폴더: `pgpt-pro/demo/product/keep-gateway-conditions-demo-ko/`(record.mjs — 앱은 이 작업 트리에서 `vite build` → `vite preview`, 시험 · 시연 정의는 scratch의 `demo_def.py` · `gen_xml.mjs` · `relayout.py` · `make_sql.py`) · `pgpt-pro/demo/explain/`(slug `keep-gateway-conditions-ko`) · 업로드한 설명 영상의 사본 `pgpt-pro/demo/product/keep-gateway-conditions-explain-ko/`.
+- 장면 사진: `openspec/specs/process-definition-editing/e2e/results/keep-gateway-conditions-demo-ko-frame-01~06.webp`(프로세스 화면 · 참조 정보 · 조건 입력 · 저장된 정의 카드 · 다시 연 조건 · 지운 조건). 시험 사진은 `keep-gateway-conditions-on-save/real-app-1217/`(위 「시험」).
+- 12-15 공장 회차 영상(격리 시험 화면 사진 + macOS 목소리)은 쓰지 않았다. 그 로컬 사본(`factory-1215/media/keep-gateway-conditions-on-save/`)은 아래 제작 파일 삭제에 포함했다.
+
+## 영상 요청
+
+- 영상 요청 · 2026-12-16 22:00 · PO · (글 없음)
+- 영상 · 2026-12-17 05:40 · 만드는 중 · 에이전트가 실제 앱 화면으로 녹화(12-17 규칙)
