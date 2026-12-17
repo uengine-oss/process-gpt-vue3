@@ -67,3 +67,15 @@
 - 이 가지와 열린 PR #265(keep-gateway-conditions-on-save)가 모두 `BPMNXmlGenerator.vue` 를 고친다 — 서로 다른 자리(이 가지: 맨 위 import 한 줄 · `createSequenceEdges`, #265: 세 번째 import 줄 뒤 · 게이트웨이 변환 · `createGateway`)라 글자 충돌은 나지 않을 것으로 본다.
 - 검증 · 2026-12-17 20:09 · 단계 A+B · 고칠 것 2 · 물을 것 0 → 곧바로 구현하는 change — 계획 검토 없이: 고칠 것은 구현자가 고치고, 물을 것은 오케스트레이터가 사용자에게 (verify.md)
 - 검증 · 2026-12-17 20:17 · 단계 A+B · 통과 (verify.md)
+- 검증 · 2026-12-17 20:25 · 단계 A+B · 고칠 것 1 · 물을 것 0 → 곧바로 구현하는 change — 계획 검토 없이: 고칠 것은 구현자가 고치고, 물을 것은 오케스트레이터가 사용자에게 (verify.md)
+
+## PR
+
+- https://github.com/uengine-oss/process-gpt-vue3/pull/266 (가지 `feat/bpmn-back-edge-layout`)
+
+## 영상
+
+- 데모(실제 앱 · 모델 대역): https://youtu.be/rmzvU-JTqrI (1:31, 일부 공개, 가로 1920×1080). 이 작업 트리를 빌드한 Process GPT 화면 두 벌(고치기 전 · 고친 코드, 로컬 Supabase · completion)에 시험관리자로 로그인해, 고치기 전 코드에서 반려 선 두 개가 보이지 않고 끝 이벤트가 앞 열에 놓인 「구매 요청 승인」(가나정밀 — 지어낸 예시) → 고친 코드에서 왼쪽 프로세스 목록으로 같은 정의를 열면 반려 선이 그려짐 → ✏️ → 💾 → 버전 창 「저장」 → 저장된 정의 XML 의 반려 선 경로(DB 에서 읽어 화면 아래 상자로 표시) → 고친 생성기로 다시 만든 정의(발주 → 발주 결과 확인 → 발주 완료 차례로)를 보여 주었다. 대역: 모델이 정의를 만드는 단계 대신 같은 꼴의 정의 JSON 을 넣었고, 그림 XML 은 같은 생성기 코드(고치기 전 · 고친 코드)를 Chromium 에서 돌려 만들었다. 나레이션은 로컬 Qwen3-TTS(안치윤 복제).
+- 구현 설명: https://youtu.be/JLBNsWwxxeg (2:21, 일부 공개). 문제(고치기 전 실제 화면 슬라이드) → 원인(되돌아가는 선의 대체 경로 (0,0) · 계층을 한 번만 매김) → 바뀐 곳(파일 다섯 개 · 새 모듈) → 반려 선의 길을 고르는 순서 → 새로 정한 것 · 고르지 않은 안 · 독립 검토 → 실제 화면(열 때 보정 · 고친 생성기) → 시험 결과 · 시험하지 않은 것 → 검수할 때. 나레이션은 로컬 Qwen3-TTS.
+- 원본 폴더: `pgpt-pro/demo/product/bpmn-back-edge-layout-demo-ko/`(record.mjs — 앱은 이 작업 트리에서 `vite build` → `vite preview`), `pgpt-pro/demo/explain/`(slug `bpmn-back-edge-layout-ko`).
+- 장면 사진: `openspec/specs/process-diagram-layout/e2e/results/bpmn-back-edge-layout-demo-ko-frame-01~04.webp`.

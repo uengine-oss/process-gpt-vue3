@@ -46,7 +46,9 @@
   - `bpmn-auto-layout/subprocess-pass.js` 의 `spRouteInternalFeedback` — bpmn-js 도형(`businessObject.$type`)을 받고 **게이트웨이 → 게이트웨이**만 다루며, 통로를 **모든 노드를 감싼 상자 바깥**(위 · 아래 28px)에 둔다. 레인이 여럿인 풀에서는 반려 선이 늘 풀 가장자리로 돌아 레인 밖으로 나간다.
   - `sequence-flow-final-layouter.js` — bpmn-js `Layouter` 서비스(모델러 · 요소 레지스트리 · 캔버스 필요). 모델러 없이 XML 을 만드는 생성기와 XML 을 읽기 전 단계에서는 부를 수 없다.
   - `structured-layout` 의 `routeSequenceFlows` · `feedback-channels` — `captureLayoutInput(모델러 요소)` 로 만든 입력과 배치 계획 전체를 받아 모든 선을 함께 예약하며 그린다. 한 선만 채우는 데 쓰려면 그 입력 모델 전체를 꾸며야 한다.
-  - **합칠 계획**: 생성기를 구조 배치 엔진으로 옮기는 일(별도 change — 모델러 없이 `captureLayoutInput` 꼴의 입력을 만드는 어댑터가 먼저 필요)을 하면 `SugiyamaLayout` 생성 경로와 `routeSequenceFlow` 를 함께 걷어 낸다. 그때까지 `bpmnEdgeRoute` 는 「그림 경로가 없는 선 채우기」 한 가지만 맡는다.
+  - `edge-router-orthogonal.js` 의 `EdgeRouterOrthogonal.computeWaypoints(source, target, obstacles, options)` — 모델러 없이 상자로 직교 경로를 내는 순수 함수(편집기 레이아웃터 `sequence-flow-final-layouter` 가 씀). **시연 정의에 그대로 돌려 봤다**: 두 반려 선 모두 「분기 왼쪽 → 위로 → 구매 요청서 작성의 오른쪽 변 (224,60)」으로 나왔다. 그 점은 앞으로 가는 선 「구매 요청서 작성 → 예산 확인」이 떠나는 자리이고, 두 반려 선은 y=60 에서 서로 포개진다(`matchingPortsOnly` 를 켜도 같은 꼴). 이 함수는 이미 그린 선 · 쓰인 도킹 자리를 모르므로, 생성기가 여러 선을 한꺼번에 채우는 데 그대로 쓰면 결함(선이 겹쳐 흐름을 오해)이 다른 꼴로 남는다.
+  - `graph-algorithm.js` `generateEdgeCoordinates` 안의 `findOrthogonalPath` — 같은 격자 A* 방식이고, 메서드 안의 닫힌 함수라 밖에서 부를 수 없으며, 피드백으로 뺀 선에는 돌지 않는다(위와 같은 도킹 겹침 문제도 같다).
+  - **합칠 계획**: ① 가까운 쪽 — `EdgeRouterOrthogonal.computeWaypoints` 에 「이미 그린 선분 · 쓰인 도킹 자리」 비용(지금 `routeSequenceFlow` 의 `routed` 벌점과 같은 것)을 넣으면 `routeSequenceFlow` 는 그 함수를 부르는 얇은 감싸개가 된다(편집기 레이아웃터 결과가 바뀌므로 별도 change 로 회귀 시험과 함께). ② 먼 쪽 — 생성기를 구조 배치 엔진으로 옮기는 일(모델러 없이 `captureLayoutInput` 꼴의 입력을 만드는 어댑터가 먼저 필요)을 하면 `SugiyamaLayout` 생성 경로와 `routeSequenceFlow` 를 함께 걷어 낸다. 그때까지 `bpmnEdgeRoute` 는 「그림 경로가 없는 선 채우기」 한 가지만 맡는다.
 
 ## 재사용한 모듈
 
