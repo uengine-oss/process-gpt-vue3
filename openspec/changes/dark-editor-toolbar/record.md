@@ -44,3 +44,16 @@
 - 정의 편집기의 다른 밝은 조각(최소 지도의 회색 단추, 오른쪽 아래 위로 가기 단추, 연결 도구 상자 등)은 이 change 범위 밖이다.
 - 화면 시험은 정의를 열기 전에 그 정의의 편집 잠금을 지운다 — 시험 전용 정의에서만 돌린다.
 - 검증 · 2026-12-17 20:49 · 단계 A+B · 고칠 것 1 · 물을 것 0 → 곧바로 구현하는 change — 계획 검토 없이: 고칠 것은 구현자가 고치고, 물을 것은 오케스트레이터가 사용자에게 (verify.md)
+- 검증 · 2026-12-17 20:54 · 단계 A+B · 고칠 것 1 · 물을 것 0 → 곧바로 구현하는 change — 계획 검토 없이: 고칠 것은 구현자가 고치고, 물을 것은 오케스트레이터가 사용자에게 (verify.md)
+- 검증 · 2026-12-17 20:56 · 단계 A+B · 통과 (verify.md)
+
+## PR
+
+- https://github.com/uengine-oss/process-gpt-vue3/pull/267 (가지 `feat/dark-editor-toolbar`)
+
+## 영상
+
+- 데모(실제 앱 · 대역 없음): https://youtu.be/8l64KfLvuoU (1:13, 일부 공개, 가로 1920×1080). 이 작업 트리를 빌드한 Process GPT 화면 두 벌(고치기 전 · 고친 코드, 로컬 Supabase)에 시험관리자로 로그인해, 고치기 전 코드의 밤 테마에서 「구매 요청 승인」(가나정밀 — 지어낸 예시)의 확대 막대 · 팔레트 · 글자 크기 막대가 밝은 회색인 모습 → 고친 코드의 밝은 테마에서 막대가 예전과 같은 모습 → 계정 설정 「테마 설정」에서 「다크」 → 왼쪽 프로세스 목록으로 정의를 열어 확대 막대가 어두운 바탕 → ✏️ 편집 모드의 팔레트 · 글자 크기 막대가 어두운 바탕 · 밝은 아이콘, 팔레트 항목에 마우스를 올리면 강조되는 모습을 보여 주었다. 나레이션은 로컬 Qwen3-TTS(안치윤 복제).
+- 구현 설명: https://youtu.be/2xezBGQnKOw (1:46, 일부 공개). 문제(고치기 전 실제 화면 슬라이드 · 대비 값) → 원인(흰색 반투명 글자값 · 팔레트 아이콘 기본 색) → 바뀐 곳(막대 바탕 변수 · diagram-js 변수) → 새로 정한 것 · 고르지 않은 안 · 독립 검토 → 실제 화면(밤 테마 편집 모드 · 밝은 테마 그대로) → 시험 결과 → 검수할 때. 나레이션은 로컬 Qwen3-TTS.
+- 원본 폴더: `pgpt-pro/demo/product/dark-editor-toolbar-demo-ko/`(record.mjs — 앱은 이 작업 트리에서 `vite build` → `vite preview`), `pgpt-pro/demo/explain/`(slug `dark-editor-toolbar-ko`).
+- 장면 사진: `openspec/specs/process-definition-editor-theme/e2e/results/dark-editor-toolbar-demo-ko-frame-01~04.webp`.
