@@ -28,7 +28,9 @@
   `markFeedbackEdges` 는 들어오는 선이 없는 노드(시작 이벤트)부터 DFS.
 - 열 때 보정 — `src/components/BpmnUengine.vue`(첫 읽기 · `bpmn` 변경 읽기 · 연결된 프로세스 펼쳐보기 `resolveXml`) ·
   `src/components/BpmnUengineViewer.vue`(`importDiagram`) · `src/components/ui/ProcessFeedbackCompare.vue`(병합 검증 실패 뒤 「전」 그림을 다시 읽을 때)가 `importXML` 직전에 `repairDegenerateEdgesInXml`.
-- 독립 검토(spec-check) 뒤 보탬: 출발 · 도착을 품은 그릇(펼친 서브프로세스)은 장애물에서 뺌(생성기 · 보정 같은 규칙), 통로가 모두 막혀도 가로지름이 가장 적은 길로 그림,
+- 인스턴스 그림 보기(`BpmnUengineViewer`)와 개선 비교 화면은 같은 `repairDegenerateEdgesInXml` 을 부른다 — 화면 시험은 정의 화면으로 하고, 그 함수는 단위 시험으로 확인했다.
+- 독립 검토(spec-check) 뒤 보탬: 통로 고르기를 사전식(가로지름 수 → 레인 밖 아님 → 덜 포개짐 → 짧음)으로 — 시연 정의 · 저장된 6건의 결과는 바뀌지 않음을 확인.
+  그리고 출발 · 도착을 품은 그릇(펼친 서브프로세스)은 장애물에서 뺌(생성기 · 보정 같은 규칙), 통로가 모두 막혀도 가로지름이 가장 적은 길로 그림,
   자기 자신으로 돌아오는 선은 오른쪽 변 → 위로 돌아 위 변, 계산이 길을 못 낸 드문 경우도 직교 경로로 — 단위 시험 3건 추가.
 
 ## 시험
@@ -79,3 +81,12 @@
 - 구현 설명: https://youtu.be/JLBNsWwxxeg (2:21, 일부 공개). 문제(고치기 전 실제 화면 슬라이드) → 원인(되돌아가는 선의 대체 경로 (0,0) · 계층을 한 번만 매김) → 바뀐 곳(파일 다섯 개 · 새 모듈) → 반려 선의 길을 고르는 순서 → 새로 정한 것 · 고르지 않은 안 · 독립 검토 → 실제 화면(열 때 보정 · 고친 생성기) → 시험 결과 · 시험하지 않은 것 → 검수할 때. 나레이션은 로컬 Qwen3-TTS.
 - 원본 폴더: `pgpt-pro/demo/product/bpmn-back-edge-layout-demo-ko/`(record.mjs — 앱은 이 작업 트리에서 `vite build` → `vite preview`), `pgpt-pro/demo/explain/`(slug `bpmn-back-edge-layout-ko`).
 - 장면 사진: `openspec/specs/process-diagram-layout/e2e/results/bpmn-back-edge-layout-demo-ko-frame-01~04.webp`.
+
+- 제작 파일 삭제 · 2026-12-17 20:31 · 지운 곳 27곳 · 약 86MB — `pgpt-pro/demo/product/bpmn-back-edge-layout-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본), `pgpt-pro/demo/explain/` 의 `diagrams/bpmn-back-edge-layout-ko-*.html` 7 · `extra/bpmn-back-edge-layout-ko-*.png` 10 · `narration/bpmn-back-edge-layout-ko/` · `preview/bpmn-back-edge-layout-ko/` · `out/00-bpmn-back-edge-layout-ko.*` 4 · `out/segments/bpmn-back-edge-layout-ko/` · `scripts/bpmn-back-edge-layout-ko.json`, 업로드 기록 scratch. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(ef3b932f)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진은 남겼다.
+- 검증 · 2026-12-17 20:30 · 단계 A+B · 고칠 것 1 · 물을 것 0 → 곧바로 구현하는 change — 계획 검토 없이: 고칠 것은 구현자가 고치고, 물을 것은 오케스트레이터가 사용자에게 (verify.md)
+- 검증 · 2026-12-17 20:33 · 단계 A+B · 통과 (verify.md)
+- 검증 · 2026-12-17 20:35 · 단계 A+B · 통과 (verify.md)
+
+## 검수 요청
+
+- 검수 요청 · 2026-12-17 20:37

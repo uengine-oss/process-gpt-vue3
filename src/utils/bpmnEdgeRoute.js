@@ -85,6 +85,11 @@ function overlapWithRouted(points, routed) {
     return total;
 }
 
+const better = (a, b) => {
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
+    return false;
+};
+
 /** 흐름이 왼쪽 → 오른쪽인 좌표계에서 경로를 만든다(세로 흐름은 호출부가 축을 바꿔 부른다). */
 function routeLeftToRight(source, target, obstacles, bounds, routed) {
     const s = center(source);
@@ -152,9 +157,9 @@ function routeLeftToRight(source, target, obstacles, bounds, routed) {
         for (let i = 1; i < points.length; i++) {
             for (const o of others) if (segmentHitsBox(points[i - 1], points[i], o)) hits++;
         }
-        let cost = pathLength(points) + hits * 100000 + overlapWithRouted(points, routed) * 50;
-        if (bounds && (y < bounds.y || y > bounds.y + bounds.height)) cost += 5000;
-        if (!best || cost < best.cost) best = { cost, points };
+        // 고르는 순서(사전식): ① 가로지르는 요소 수 → ② 레인(풀) 밖 통로가 아닌 것 → ③ 앞서 그린 선과 덜 포개지는 것 → ④ 짧은 것
+        const key = [hits, bounds && (y < bounds.y || y > bounds.y + bounds.height) ? 1 : 0, overlapWithRouted(points, routed), pathLength(points)];
+        if (!best || better(key, best.key)) best = { key, points };
     }
     return best ? best.points : null;
 }
