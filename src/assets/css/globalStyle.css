@@ -478,13 +478,41 @@ hr {
     width: 40px;
 }
 
+/* 정의 편집기 도구 막대(편집 모드 팔레트 · 글자 크기 막대, 읽기 모드 확대 막대)의 바탕 — dark-editor-toolbar.
+   밝은 테마는 예전 흰색 반투명 그대로, 밤 테마는 표면 토큰(--cds-surface-1)을 같은 투명도로 쓴다.
+   (흰색 반투명이 어두운 화면 위에 밝은 회색으로 남고, 그 위 아이콘이 보이지 않았다) */
+:root {
+    --pg-bpmn-bar-bg: rgba(255, 255, 255, 0.7);
+    --pg-bpmn-bar-bg-soft: rgba(255, 255, 255, 0.6);
+}
+:root[data-mode='dark'] {
+    --pg-bpmn-bar-bg: color-mix(in srgb, var(--cds-surface-1) 92%, transparent);
+    --pg-bpmn-bar-bg-soft: color-mix(in srgb, var(--cds-surface-1) 88%, transparent);
+}
+/* color-mix 를 모르는 브라우저 — 반투명 대신 불투명 표면색(막대가 투명해지지 않게) */
+@supports not (color: color-mix(in srgb, white 50%, transparent)) {
+    :root[data-mode='dark'] {
+        --pg-bpmn-bar-bg: var(--cds-surface-1);
+        --pg-bpmn-bar-bg-soft: var(--cds-surface-1);
+    }
+}
+/* diagram-js 팔레트 색 변수(.djs-parent 에 정의됨) — 밤 테마에서 아이콘 · 구분선 · 테두리를 테마 글자 · 선 색으로.
+   밝은 테마는 diagram-js 기본값 그대로 둔다. */
+:root[data-mode='dark'] .djs-parent {
+    --palette-entry-color: var(--cds-text-secondary);
+    --palette-separator-color: var(--cds-border-strong);
+    --palette-border-color: var(--cds-border);
+    --palette-background-color: var(--cds-surface-1);
+    --palette-toggle-hover-background-color: var(--cds-bg-neutral-hover);
+}
+
 .vue-bpmn-diagram-container .djs-palette {
     width: 740px !important;
     height: 50px;
     left:5px; top:5px;
     border: none;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.7);
+    background-color: var(--pg-bpmn-bar-bg);
 }
 
 
