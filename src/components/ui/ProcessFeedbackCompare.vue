@@ -115,6 +115,7 @@
 <script>
 import BpmnUengineViewer from '@/components/BpmnUengineViewer.vue';
 import { applySelectedChanges } from '@/utils/bpmnSelectiveMerge';
+import { repairDegenerateEdgesInXml } from '@/utils/bpmnEdgeRoute';
 
 export default {
     name: 'ProcessFeedbackCompare',
@@ -178,7 +179,8 @@ export default {
                     }
                     if (failed) {
                         try {
-                            await viewer.importXML(this.beforeXml);
+                            // 화면에 다시 보이는 「전」 그림 — BpmnUengineViewer 와 같이 그릴 수 없는 연결선을 채워 보인다
+                            await viewer.importXML(repairDegenerateEdgesInXml(this.beforeXml).xml);
                         } catch (_) {
                             // 복구 실패는 무시 — 사용자가 취소 후 드로어를 다시 열면 새로 로드된다
                         }

@@ -152,6 +152,7 @@ import phaseModdle from '@/assets/bpmn/phase-moddle.json';
 import { BPMN_AUTO_ORIENTATION_MODES, getAutoOrientationRotateOptions, getBpmnAutoOrientationMode } from '@/utils/bpmnAutoOrientationMode';
 
 import BackendFactory from '@/components/api/BackendFactory';
+import { repairDegenerateEdgesInXml } from '@/utils/bpmnEdgeRoute';
 
 const backend = BackendFactory.createBackend();
 
@@ -325,8 +326,9 @@ export default {
     methods: {
         importDiagram(xml, source = 'unknown') {
             if (!this.bpmnViewer || !xml) return;
+            // 그림 경로가 없는 연결선((0,0)-(0,0) 등)은 요소 위치로 채워 보여 준다
             this.bpmnViewer
-                .importXML(xml)
+                .importXML(repairDegenerateEdgesInXml(xml).xml)
                 .then(() => {
                     this.onLoadEnd();
                 })
