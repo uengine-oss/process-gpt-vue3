@@ -57,3 +57,9 @@
 - 구현 설명: https://youtu.be/2xezBGQnKOw (1:46, 일부 공개). 문제(고치기 전 실제 화면 슬라이드 · 대비 값) → 원인(흰색 반투명 글자값 · 팔레트 아이콘 기본 색) → 바뀐 곳(막대 바탕 변수 · diagram-js 변수) → 새로 정한 것 · 고르지 않은 안 · 독립 검토 → 실제 화면(밤 테마 편집 모드 · 밝은 테마 그대로) → 시험 결과 → 검수할 때. 나레이션은 로컬 Qwen3-TTS.
 - 원본 폴더: `pgpt-pro/demo/product/dark-editor-toolbar-demo-ko/`(record.mjs — 앱은 이 작업 트리에서 `vite build` → `vite preview`), `pgpt-pro/demo/explain/`(slug `dark-editor-toolbar-ko`).
 - 장면 사진: `openspec/specs/process-definition-editor-theme/e2e/results/dark-editor-toolbar-demo-ko-frame-01~04.webp`.
+
+- 제작 파일 삭제 · 2026-12-17 20:58 · 지운 곳 25곳 · 약 64MB — `pgpt-pro/demo/product/dark-editor-toolbar-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본), `pgpt-pro/demo/explain/` 의 `diagrams/dark-editor-toolbar-ko-*.html` 6 · `extra/dark-editor-toolbar-ko-*.png` 9 · `narration/dark-editor-toolbar-ko/` · `preview/dark-editor-toolbar-ko/` · `out/00-dark-editor-toolbar-ko.*` 4 · `out/segments/dark-editor-toolbar-ko/` · `scripts/dark-editor-toolbar-ko.json`, 업로드 기록 scratch. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(63f37430)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진은 남겼다.
+
+## 검수 요청
+
+- 검수 요청 · 2026-12-17 20:58
