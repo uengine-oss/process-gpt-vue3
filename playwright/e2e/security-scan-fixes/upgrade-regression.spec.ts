@@ -311,14 +311,19 @@ test.describe('보안 판 올림 뒤 주요 화면', () => {
         expect(await field('사원 이름').getAttribute('type')).toBe('text');
         expect(await field('휴가 시작일').getAttribute('type')).toBe('date');
         expect(await field('휴가 사유').evaluate((e) => e.tagName)).toBe('TEXTAREA');
-        // 팀장 역할에 시험관리자(다음 할 일이 이 계정에 오게)
+        // 팀장 역할에 시험관리자(다음 할 일이 이 계정에 오게). 역할 칸은 여러 개 고르기라 이미 골라져 있으면
+        // 다시 누르면 빠진다 — 역할 추천이 먼저 채웠으면 그대로 둔다.
         const role = dlg.locator('.v-input').filter({ has: page.locator('label', { hasText: /^팀장$/ }) }).first();
-        await role.click();
-        await page.keyboard.type('시험관리자');
-        const opt = page.locator('.v-overlay--active .v-list-item').filter({ hasText: '시험관리자' }).first();
-        await opt.waitFor({ state: 'visible', timeout: 10_000 });
-        await opt.click();
-        await page.keyboard.press('Escape');
+        const chosen = () => role.locator('.v-chip').filter({ hasText: '시험관리자' }).count();
+        if (!(await chosen())) {
+            await role.click();
+            await page.keyboard.type('시험관리자');
+            const opt = page.locator('.v-overlay--active .v-list-item').filter({ hasText: '시험관리자' }).first();
+            await opt.waitFor({ state: 'visible', timeout: 10_000 });
+            await opt.click();
+            await page.keyboard.press('Escape');
+        }
+        expect(await chosen(), '팀장 역할에 시험관리자가 골라져 있다').toBeGreaterThan(0);
         await field('사원 이름').fill('윤가람');
         await field('휴가 시작일').fill('2026-12-24');
         await field('휴가 종료일').fill('2026-12-26');

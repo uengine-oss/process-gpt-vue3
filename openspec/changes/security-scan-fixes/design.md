@@ -75,6 +75,30 @@ sequenceDiagram
     E-->>CLI: 서버 (새 볼륨은 이미지 디렉터리 소유자 postgres 를 물려받음)
 ```
 
+배포 모습(compose — 서비스가 하나 늘어난다):
+
+```mermaid
+flowchart LR
+    subgraph compose["docker-compose.yaml"]
+        INIT["db-init<br/>user: root · restart: 'no'<br/>chown · chmod 700 만"]
+        DB["db (supabase-db)<br/>USER postgres<br/>healthcheck pg_isready"]
+        OTHERS["auth · rest · realtime · storage · kong · …<br/>(depends_on db: service_healthy — 그대로)"]
+    end
+    VOL[("./volumes/db/data<br/>bind mount")]
+    CFG[("db-config<br/>named volume")]
+    INIT -- "service_completed_successfully" --> DB
+    DB -- "healthy" --> OTHERS
+    INIT --- VOL
+    DB --- VOL
+    DB --- CFG
+```
+
+새 모듈 · 클래스는 없다(classDiagram 생략) — 바뀌는 것은 이미지 설정 · compose 서비스 · 의존성 판 · 기존 컴포넌트의 지역 사본뿐이다.
+
+CLI 용 두 Dockerfile 의 비루트 단계는 글자 그대로 같은 RUN 이다(`supabase/age/Dockerfile` · `supabase/ontological/Dockerfile`).
+두 빌드는 install.sh 가 각자 자기 디렉터리를 빌드 문맥으로 쓰므로 공용 스크립트를 COPY 할 수 없고, 베이스도 다르다
+(ontological 은 지금 CLI 태그 — 대개 AGE 이미지 — 를 베이스로 삼는다). 그래서 두 곳에 두고 서로 「함께 고친다」고 적었다.
+
 고르지 않은 안
 - 예외를 그대로 두고 두 Dockerfile 만 예외에 더하기 — 숨기기다(Goals).
 - compose 에 `user: root` 를 두기 — Trivy 는 compose 를 보지 않아 통과하지만, DB 컨테이너가 다시 root 로 시작한다.
@@ -137,6 +161,21 @@ vue 를 3.4 에 두기(3.4 도 취약 범위 3.2.13 – 3.5.41), 글자 클래�
 
 고르지 않은 안: exceljs 3.4.0 으로 내리기(npm audit 의 제안 — 3년 전 판, 기능 차이), SheetJS(npm 판은 high 취약 · 고친 판은
 npm 레지스트리 밖), xlsx-populate(관리 중단), 직접 대체(쓰는 곳 다섯 곳이지만 서식 · 스타일 · 조건부 서식 등 바꿀 범위가 큼).
+
+### 시나리오와 시험
+
+| 스펙 시나리오 | 시험 |
+|---|---|
+| npm 의존성에 High 가 없다 · Dockerfile · 매니페스트에 High 가 없다 | `scripts/security/scan.sh npm` · `iac`(CI Security Scan 과 같은 스크립트) |
+| 판을 올린 빌드가 타입 검사 · 빌드 · 단위 시험을 통과한다 | `vue-tsc --noEmit` · `vite build` · `npm run test:unit`(실패 목록을 main 과 비교) |
+| 주요 화면 · 글자 클래스 · 목록 안 툴팁 · 정의 편집 · 폼 · 실행 · 언어 · 엑셀 가져오기 · 내보내기 | `playwright/e2e/security-scan-fixes/upgrade-regression.spec.ts`(시나리오마다 test 하나) |
+| 모든 문구가 해석된다 · 회사 만들기 안내 | `src/utils/locales/locales.test.js` |
+| 엑셀 → BPMN(Node 경로) · 스트림 경로를 쓰지 않는다 | `src/utils/excelToBpmn.exceljs.test.js` |
+| 데이터베이스 컨테이너 세 시나리오 | `scripts/security/postgres-nonroot-smoke.sh`(cli · compose · `--from` · `PGNR_SKIP_INIT=1`) |
+
+`openspec/AGENTS.md` 는 시나리오를 `qa_report/tests` 의 Playwright 시험에 1:1 로 둔다고 하지만, 의존성 · 이미지 요구는 화면이 아니라
+스캐너 · 단위 시험 · 셸 시험이 맞는 자리라 위 표로 짝을 적는다. 휴대폰 웹(`mobile/`, 같은 node_modules)은 빌드만 확인했다 —
+화면 회귀는 PC 웹 주요 화면으로 한정했고, 휴대폰 화면은 이 change 가 바꾼 컴포넌트(사본으로 옮긴 9곳 · 타입 4곳)를 쓰지 않는다.
 
 ### 재사용한 것
 

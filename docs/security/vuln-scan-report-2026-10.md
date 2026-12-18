@@ -13,7 +13,7 @@
 | 시크릿 | gitleaks | **실제 유출 4건** (+ 오탐 다수) | 0 |
 | 코드 취약점 (gateway 인증) | 수동 점검 | **Critical 1건** — JWT 서명 미검증 통과 | 해소 |
 | SAST | Semgrep (저장소 룰 + p/javascript·typescript·java) | 0 / 0 (ERROR 등급) | 0 / 0 |
-| IaC | Trivy config | **0 / 23** | 0 / 0 (경로 한정 예외 1건) |
+| IaC | Trivy config | **0 / 23** | 0 / 0 (경로 한정 예외 1건 — 2026-12-19 고쳐 예외 0, 그 사이 새로 걸린 DS-0002 2건도 고침) |
 
 Medium/Low는 게이트 대상이 아니다. 조치 후 npm Moderate 5 · Low 1이 남아 있다(`npm audit` 참고).
 

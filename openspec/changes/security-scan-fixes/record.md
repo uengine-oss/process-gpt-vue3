@@ -65,7 +65,8 @@
     프로세스 아키텍처 엑셀 내보내기(받은 xlsx 를 exceljs 로 열어 머리줄 확인) · 고치기 전 빌드 오류 목록과 비교.
   - main: **11 passed · 1 skipped**(비교 단계는 기준 자신이라 건너뜀). 고친 판: **12 passed** — 새 오류 0(`errors-new-in-after.json` 빈 목록, 축약 클래스 이름만 다른 같은 오류는 같은 것으로 셈).
     대조(`E2E_EXPECT_BROKEN=1`): **11 passed · 1 skipped** — 첫 화면 · 프로세스 아키텍처에서 `VTooltip > VOverlay` 렌더 오류 `TypeError: Cannot convert object to primitive value`(기대대로).
-  - 화면 비교(`pixel-diff-before-after.txt`): 로그인 · 첫 화면 · 정의 체계도 · 관리 콘솔 · 폼 편집 0.00%. 그 밖은 0.02~0.37% — 상대 시각 글(「17분 전」) · 실행마다 남는 메시지 ·
+  - 화면 비교(`pixel-diff-before-after.txt`, 마지막 실행): 25장 중 8장 0.00%(로그인 · 첫 화면 · 할 일 · 정의 체계도 · 관리 콘솔 · 폼 편집 · 폼 미리보기 · 엑셀에서 가져온 그림). 그 밖은 0.01~0.40% —
+    상대 시각 글 · 실행마다 남는 메시지 · 계정 설정 탭 줄 · 프로세스 아키텍처 검색 칸의 몇 px 이동(Vuetify 3.6 컴포넌트 CSS) · 버전 창의 버전 번호. 대화 두 장(1.37% · 1.28%)은 시험이 보낸 메시지 목록 차이.
     계정 설정 탭 줄 · 프로세스 아키텍처 검색 칸의 몇 px 이동(Vuetify 3.6 컴포넌트 CSS). 대화 두 장(2.98% · 1.69%)은 시험이 보낸 메시지 목록 차이.
   - 실행: `E2E_LIVE=1 E2E_USER=<시험관리자> E2E_PASS_FILE=<계정 파일> BASE_URL=http://127.0.0.1:5342 E2E_LABEL=after E2E_BASELINE=<…>/errors-before.json npx playwright test playwright/e2e/security-scan-fixes/upgrade-regression.spec.ts`
 - 화면 사진(`openspec/specs/dependency-security/e2e/results/security-scan-fixes/{before,after,v34}/01~25`, 모두 직접 열어 봄 — 로그인 · 툴팁 · 정의 · 저장 · 폼 미리보기 · 실행 창 · 대화 · 엑셀 가져오기).
@@ -80,6 +81,11 @@
 - 셀프호스트 compose 를 쓰는 곳은 다음 `docker compose up` 에서 `db-init` 이 새로 생긴다(데이터 디렉터리 소유자만 맞추고 끝남).
 - 로컬 supabase CLI 이미지에 AGE · ontological 을 얹어 쓰던 곳은 `install.sh` 를 다시 돌리면 비루트 이미지가 된다(데이터 유지).
 - 디자인 시스템 덮개의 `text-h2` 명조(`--cds-font-voice`)는 이번에 일부러 막았다(3.4 때 화면 그대로) — 켤지는 따로 정할 일.
+- 병합 순서: 같은 vue3 앱을 바꾸는 열린 change(handover-driven-process-identification — VerticalSidebar · ko/en, handover-artifact-worktree — 인계 화면)가 나중에 들어오면
+  그쪽에서 `vue-tsc` · `locales.test.js` · 이 회귀 시험 · `scan.sh iac` 를 다시 돌린다(spec-check A5).
+- spec-check(verify.md) 고칠 것 1 — 예외를 허용하는 요구와 「예외 0」을 못박은 시나리오가 부딪침 → 시나리오를 「예외가 있으면 사유 · 만료일 · 보고서 표」로 고침.
+  ⚠️ 항목 가운데 고친 것: 기준(main)을 기준으로 삼던 시나리오를 고정 값으로, 번역 결과 문자열 단언 추가, 언어 · 엑셀 화면 시나리오 추가, GETTING_STARTED 에 db-init 안내,
+  보고서 요약 줄, proposal 에 archiver 범위 밖 덧붙임, design 에 배포 그림 · 시나리오 ↔ 시험 표 · 두 Dockerfile 단계가 겹치는 까닭 · 휴대폰 웹 범위.
 
 ## 남은 것
 
@@ -94,5 +100,8 @@
 - 녹화 중 확인한 사항(이 change 범위 밖 · main 빌드에서도 동일, 수정하지 않음):
   - 1280 폭에서 작업을 두 번 누르면 속성 창이 열리며 곧바로 「지침」 칸으로 초점이 이동해, 그림 위 직접 편집이 몇 글자 입력 후 끊긴다(main :5341에서도 동일). 회귀 시험은 1440 폭에서 진행해 통과했고, 영상에서는 속성 창의 「이름」 칸에서 수정했다.
   - 회귀 시험의 실행 단계에서는 이미 시험관리자로 채워진 「팀장」 역할 칸을 눌러 다시 선택한다. 다중 선택 칸이라 기존 선택이 해제된다(시험 사진 `after/20-execute-filled.png`의 빈 팀장 칸). 시험은 통과하지만 의도와 다르다.
+    - → 고침(영상 뒤): 역할 칸에 시험관리자가 이미 골라져 있으면 다시 누르지 않고, 골라져 있음을 단언한다. 세 빌드를 다시 돌려 사진을 바꿈(`after/20-execute-filled.png` — 신청자 · 팀장 · 인사팀 모두 시험관리자, 네 칸 다 채워짐).
   - 로그인 이메일 칸의 검사 문구는 영어로 고정되어 있고(`LoginForm.vue` 「E-mail must be valid」), 프로세스 아키텍처 내보내기 파일 이름의 시각은 UTC다.
 - 제작 파일 삭제 · 2026-12-19 02:39 · 지운 곳 42곳 · 약 171MB — `pgpt-pro/demo/product/security-scan-fixes-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본 · record.mjs 등 통째), `pgpt-pro/demo/explain/` 의 `diagrams/security-scan-fixes-*.html` 12 · `extra/security-scan-fixes-*.png` 20 · `narration/security-scan-fixes/` · `preview/security-scan-fixes/` · `out/00-security-scan-fixes.*` 4 · `out/segments/security-scan-fixes/` · `scripts/security-scan-fixes.json`, 녹화 · 업로드 scratch(`/tmp/ssfv`). 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(ef6398cc)한 뒤 지웠다. git 이 추적하는 장면 사진 · 시험 사진은 남겼다.
+- 검증 · 2026-12-19 02:41 · 단계 A+B · 고칠 것 1 · 물을 것 0 → 곧바로 구현하는 change — 계획 검토 없이: 고칠 것은 구현자가 고치고, 물을 것은 오케스트레이터가 사용자에게 (verify.md)
+- 검증 · 2026-12-19 02:50 · 단계 A+B · 통과 (verify.md)

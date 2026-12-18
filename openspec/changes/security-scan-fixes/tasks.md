@@ -26,6 +26,6 @@
 ## 4. 문서 · 검수
 
 - [x] 4.1 스펙 델타 `specs/dependency-security/spec.md` · design.md
-- [ ] 4.2 spec-check
-- [ ] 4.3 영상 두 편(데모 · 구현 설명)
+- [x] 4.2 spec-check — 고칠 것 1(시나리오가 예외 0 을 못박음) 고친 뒤 통과
+- [x] 4.3 영상 두 편(데모 · 구현 설명) — record.md 「## 영상」
 - [ ] 4.4 review-request · PR

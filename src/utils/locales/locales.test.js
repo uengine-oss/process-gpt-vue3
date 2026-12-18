@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { baseCompile } from '@intlify/message-compiler';
+import * as core from '@intlify/core-base';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -50,4 +51,14 @@ test("리터럴 보간으로 적은 중괄호는 글자 그대로 남는다", ()
     // 리터럴 보간 노드 두 개({'{'} · {'}'})가 있어야 한다.
     const literals = JSON.stringify(ast).match(/"type":9/g) || [];
     assert.ok(literals.length >= 2, '리터럴 보간 노드가 없다');
+});
+
+test('회사 만들기 안내를 번역하면 중괄호가 글자 그대로 남는다', () => {
+    const en = JSON.parse(fs.readFileSync(path.join(here, 'en.json'), 'utf8'));
+    core.registerMessageCompiler(core.compile);
+    core.registerMessageResolver(core.resolveValue);
+    core.registerLocaleFallbacker(core.fallbackWithLocaleChain);
+    const ctx = core.createCoreContext({ locale: 'en', messages: { en }, missingWarn: false, fallbackWarn: false, warnHtmlMessage: false });
+    const text = core.translate(ctx, 'tenantInfoField.step4-text');
+    assert.ok(text.endsWith('e.g. {Company Name}.process-gpt.io'), text);
 });

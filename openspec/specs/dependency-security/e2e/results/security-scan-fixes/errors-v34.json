@@ -107,6 +107,11 @@
  {
   "where": "login",
   "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 406 (Not Acceptable)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
   "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
  },
  {
@@ -122,17 +127,12 @@
  {
   "where": "login",
   "kind": "console",
-  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
- },
- {
-  "where": "login",
-  "kind": "console",
-  "text": "Failed to load resource: the server responded with a status of 406 (Not Acceptable)"
- },
- {
-  "where": "login",
-  "kind": "console",
   "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
  },
  {
   "where": "login",
@@ -182,17 +182,17 @@
  {
   "where": "/definition-map",
   "kind": "console",
-  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
- },
- {
-  "where": "/definition-map",
-  "kind": "console",
   "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
  },
  {
   "where": "/definition-map",
   "kind": "console",
   "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definition-map",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
  },
  {
   "where": "/chats",
@@ -397,17 +397,17 @@
  {
   "where": "/definitions/ssf_leave_request",
   "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
   "text": "[Backend] 'getPaletteTaskTypes' threw (mode=ProcessGPT). At: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
  },
  {
   "where": "/definitions/ssf_leave_request",
   "kind": "console",
   "text": "Failed to load palette task types: At: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
- },
- {
-  "where": "/definitions/ssf_leave_request",
-  "kind": "console",
-  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
  },
  {
   "where": "/definitions/ssf_leave_request",

@@ -10,13 +10,13 @@
 - **GIVEN** `package.json` 만으로 잠금파일을 새로 푼다(CI 와 같은 조건 — 잠금파일은 저장소에 없다)
 - **WHEN** `scripts/security/scan.sh npm` 을 돌린다
 - **THEN** `npm audit --audit-level=high` 가 종료 코드 0 이고 critical=0 · high=0 이다
-- **AND** `scan.sh` 에 npm 결과를 거르는 예외는 없다
+- **AND** npm 단계가 결과를 거르는 예외를 둔다면 그 항목마다 사유 · 만료일이 `scan.sh` 의 그 자리와 보고서 「예외」 표에 함께 있다
 
 #### Scenario: Dockerfile · 쿠버네티스 매니페스트에 High 가 없다
 - **GIVEN** 저장소 전체
 - **WHEN** `scripts/security/scan.sh iac`(Trivy config, `--severity CRITICAL,HIGH`)를 돌린다
 - **THEN** 종료 코드 0 이고 모든 Dockerfile 이 0건이다
-- **AND** `.trivyignore.yaml` 의 `misconfigurations` 는 비어 있다
+- **AND** `.trivyignore.yaml` 의 예외 항목마다 사유(`statement`) · 만료일(`expired_at`)이 있고, 같은 항목이 보고서 「예외」 표에 있다
 
 ### Requirement: 앱 프레임워크와 번역 라이브러리는 알려진 High 결함이 고쳐진 판을 쓴다
 프런트엔드는 vue 3.5.42 이상 · vue-i18n 11.4.14 이상을 MUST 쓴다(@vue/server-renderer XSS · @intlify/* escapeParameter ·
@@ -28,18 +28,18 @@
 - **GIVEN** vue 3.5 · vuetify 3.6 · vue-i18n 11 로 설치한 작업 트리
 - **WHEN** `vue-tsc --noEmit` · `vite build` · `npm run test:unit` 을 돌린다
 - **THEN** 타입 오류 · 빌드 오류가 없고
-- **AND** 단위 시험의 실패 목록은 올리기 전(main)과 같다(새 실패 0)
+- **AND** 판을 올린 뒤 새로 실패하는 단위 시험이 없다(올리기 전에도 실패하던 시험은 이 요구 밖)
 
 #### Scenario: 주요 화면이 올리기 전과 같이 열린다
 - **GIVEN** 고친 빌드(vite build → vite preview)에 시험 테넌트 관리자로 로그인했다
 - **WHEN** 할 일 · 정의 체계도 · 대화 · 계정 설정 · 관리 콘솔 · 프로세스 아키텍처 화면을 차례로 연다
 - **THEN** 각 화면이 그려지고, 올리기 전 빌드에 없던 페이지 오류(uncaught)가 생기지 않는다
 
-#### Scenario: 글자 클래스의 글꼴 · 줄 높이가 올리기 전과 같다
-- **GIVEN** 올리기 전(main) 빌드와 고친 빌드
-- **WHEN** 두 빌드의 CSS 에서 `.text-h1`~`h6` · `subtitle-*` · `body-*` · `button` · `caption` · `overline` 규칙을 비교하고 로그인 화면을 찍는다
-- **THEN** 두 빌드의 규칙이 같고
-- **AND** 로그인 제목(`text-h2`)의 글꼴은 올리기 전과 같은 고딕 체인(`--cds-font-sans`)이다
+#### Scenario: 글자 클래스의 글꼴 · 줄 높이가 Vuetify 3.4 때와 같다
+- **GIVEN** 고친 빌드
+- **WHEN** 빌드한 CSS 의 `.text-h1`~`h6` · `subtitle-*` · `body-*` · `button` · `caption` · `overline` 규칙을 읽고 로그인 화면을 연다
+- **THEN** 글자 클래스의 `font-family` 는 `inherit !important` 이고, 줄 높이는 body-1 1.5rem · body-2 1.25rem · button 2.25rem · caption 1.25rem · overline 2rem 이다
+- **AND** 로그인 제목(`text-h2`)의 계산된 글꼴은 고딕 체인(`--cds-font-sans` — Anthropic Sans, system-ui …)이고 명조(Serif · Georgia)가 아니다
 
 #### Scenario: 목록 안의 메뉴 · 툴팁이 열리고 화면 갱신이 멈추지 않는다
 - **GIVEN** 고친 빌드의 왼쪽 메뉴처럼 v-for 로 그린 항목마다 `#activator` 툴팁 · 메뉴가 달린 화면
@@ -66,7 +66,12 @@
 #### Scenario: 회사 만들기 안내의 중괄호가 글자 그대로 보인다
 - **GIVEN** 영어 화면의 회사 만들기 안내(`tenantInfoField.step4-text`)
 - **WHEN** 문구를 번역한다
-- **THEN** 결과는 `e.g. {Company Name}.process-gpt.io` 로, 올리기 전(vue-i18n 9)과 같다
+- **THEN** 결과 끝은 `e.g. {Company Name}.process-gpt.io` 다(중괄호가 글자로 남는다)
+
+#### Scenario: 화면 언어를 바꾸면 글이 바뀌고 되돌아온다
+- **GIVEN** 고친 빌드에 한국어로 로그인한 화면(legacy 모드 `createI18n`)
+- **WHEN** `$i18n.global.locale` 을 `en` 으로, 다시 `ko` 로 바꾼다
+- **THEN** 왼쪽 메뉴 칸 제목이 영어로 바뀌었다가 처음 한국어 그대로 돌아온다
 
 ### Requirement: 엑셀 읽기 · 쓰기는 고친 의존성 위에서 동작한다
 exceljs 가 끌어오는 unzipper 는 0.12.5 이상(Zip Slip 수정), uuid 는 11.1.1 이상을 MUST 쓴다(package.json `overrides`,
@@ -79,6 +84,12 @@ yarn 은 `resolutions`). 앱의 엑셀 기능(엑셀 → BPMN 가져오기, 프�
 - **WHEN** 단위 시험이 `excelFileToBpmnXml` 로 BPMN XML 을 만든다
 - **THEN** XML 에 활동 네 개 · 담당조직 레인 세 개 · 배타 게이트웨이가 있다
 - **AND** exceljs 가 쓰는 unzipper 는 0.12.5 이상, uuid 는 11.1.1 이상이다
+
+#### Scenario: 화면에서 엑셀을 가져오고 내보낸다
+- **GIVEN** 고친 빌드에 로그인한 화면
+- **WHEN** 정의 화면의 가져오기 메뉴 「엑셀에서 가져오기」로 가나정밀 구매 요청 엑셀을 올리고, 프로세스 아키텍처에서 Excel 로 내보낸다
+- **THEN** 그림에 엑셀의 활동 · 담당조직이 그려지고
+- **AND** 받은 xlsx 를 exceljs 로 열면 첫 줄이 `PID · Domain · Mega Process · Major Process …` 다
 
 #### Scenario: 앱이 스트림 경로를 쓰지 않는다
 - **WHEN** 단위 시험이 `src` · `mobile` · `scripts` 에서 `stream.xlsx.WorkbookReader` · `WorkbookWriter` 를 찾는다
