@@ -51,8 +51,8 @@
   - age 새 볼륨 · 옛 볼륨(원본 085 로 초기화) — PASS, PID 1 · 서버 uid 105, `CREATE EXTENSION age` + Cypher.
   - ontological 새 볼륨 · 옛 볼륨 — PASS, age · `ontological 0.1.0`.
   - compose db-init 없이(root 소유 빈 디렉터리) — `initdb: error: could not change permissions of directory`(예외 사유 그대로 재현). db-init 뒤 — PASS. 옛 볼륨(060 root 시작으로 초기화) — PASS.
-- **단위**(CI 와 같은 Node 22.22.3, `node --test "src/**/*.test.js" "mobile/**/*.test.js"`): main 1307건 중 5 실패, 이 가지 1314건 중 5 실패 — 같은 5건
-  `ChatRoomPage.serverContent.test.js`(main 에서도 실패, 무관). 새 7건 통과. 이 맥 기본 Node 25.2.1 에서는 둘 다 `mobile/src/lib/agentChat.test.js` 10건이 더 실패한다(main 도 같음).
+- **단위**(CI 와 같은 Node 22.22.3, `node --test "src/**/*.test.js" "mobile/**/*.test.js"`): main 1307건 중 5 실패, 이 가지 1315건 중 5 실패 — 같은 5건
+  `ChatRoomPage.serverContent.test.js`(main 에서도 실패, 무관). 새 8건 통과. 이 맥 기본 Node 25.2.1 에서는 둘 다 `mobile/src/lib/agentChat.test.js` 10건이 더 실패한다(main 도 같음).
 - **빌드**: `vue-tsc --noEmit` 오류 0, `vite build` 통과, 휴대폰 웹(`vite.mobile.config.ts --mode web`) 통과.
 - **i18n**: 10,302 문구를 vue-i18n 9.14.5 · 11.5.2 메시지 컴파일러로 모두 해석 — 깨진 것은 두 판 모두 `tenantInfoField.step4-text` 하나, 고친 뒤 0. 두 판의 번역 결과가 같다.
 - **exceljs 스트림 읽기**(쓰지 않는 경로, 결정 근거): exceljs 가 쓴 파일을 `WorkbookReader` 로 읽기 성공률 — unzipper 0.10.14 7/12 · 0.11.6 7/8 · 0.12.1 2/8 · 0.12.4 1/8 · 0.12.5 0/8.
@@ -70,6 +70,10 @@
     계정 설정 탭 줄 · 프로세스 아키텍처 검색 칸의 몇 px 이동(Vuetify 3.6 컴포넌트 CSS). 대화 두 장(2.98% · 1.69%)은 시험이 보낸 메시지 목록 차이.
   - 실행: `E2E_LIVE=1 E2E_USER=<시험관리자> E2E_PASS_FILE=<계정 파일> BASE_URL=http://127.0.0.1:5342 E2E_LABEL=after E2E_BASELINE=<…>/errors-before.json npx playwright test playwright/e2e/security-scan-fixes/upgrade-regression.spec.ts`
 - 화면 사진(`openspec/specs/dependency-security/e2e/results/security-scan-fixes/{before,after,v34}/01~25`, 모두 직접 열어 봄 — 로그인 · 툴팁 · 정의 · 저장 · 폼 미리보기 · 실행 창 · 대화 · 엑셀 가져오기).
+
+## PR
+
+- https://github.com/uengine-oss/process-gpt-vue3/pull/269 (가지 `feat/security-scan-fixes`, 초안 아님)
 
 ## CI
 
