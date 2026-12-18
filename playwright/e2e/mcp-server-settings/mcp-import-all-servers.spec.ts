@@ -12,8 +12,11 @@
  * 실행(시험 테넌트 전용 개발 서버 예):
  *   UX_BASE_URL=http://127.0.0.1:5291 UX_ACCOUNTS=<{admin:{email,password}} 파일> MI_SHOTS=<사진 폴더> \
  *   npx playwright test playwright/e2e/mcp-server-settings
+ *
+ * 화면 크기(2026-12-18 실제 앱 재시험): E2E_VIEWPORT=1280x720 (기본 1440x860) · 좁은 창 밤 테마 E2E_NARROW_VIEWPORT(기본 1024x768) ·
+ * 휴대폰 폭 E2E_PHONE_VIEWPORT(기본 390x844 — 휴대폰 설정 화면에는 MCP 서버 탭이 없다: 관리 설정은 PC 화면에서만).
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type Browser } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,10 +29,20 @@ const SHOTS = process.env.MI_SHOTS || '';
 const ALPHA = 'e2e-mi-alpha';
 const BETA = 'e2e-mi-beta';
 const GAMMA = 'e2e-mi-gamma';
+const DELTA = 'e2e-mi-delta';
+const EPSILON = 'e2e-mi-epsilon';
 const url = (name: string) => `http://127.0.0.1:9/${name}/mcp`;
 const server = (name: string) => ({ type: 'streamable-http', url: url(name) });
 
-test.use({ locale: 'ko-KR', viewport: { width: 1440, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] });
+const size = (v: string | undefined, d: string) => {
+    const [width, height] = (v || d).split('x').map(Number);
+    return { width, height };
+};
+const VIEWPORT = size(process.env.E2E_VIEWPORT, '1440x860');
+const NARROW = size(process.env.E2E_NARROW_VIEWPORT, '1024x768');
+const PHONE = size(process.env.E2E_PHONE_VIEWPORT, '390x844');
+
+test.use({ locale: 'ko-KR', viewport: VIEWPORT, permissions: ['clipboard-read', 'clipboard-write'] });
 test.skip(!accounts, `계정 파일이 없습니다: ${ACCOUNTS_PATH}`);
 test.describe.configure({ mode: 'serial' });
 
@@ -42,6 +55,14 @@ async function shot(name: string) {
     // 알림(스낵바)이 나타나는 전환이 끝난 뒤 찍는다
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+}
+
+/** 같은 로그인으로 다른 크기 · 테마의 창을 연다(밤 테마는 앱이 읽는 pg-appearance 값). */
+async function openWindow(browser: Browser, viewport: { width: number; height: number }, dark = false) {
+    const storageState = await page.context().storageState();
+    const ctx = await browser.newContext({ locale: 'ko-KR', viewport, storageState, permissions: ['clipboard-read', 'clipboard-write'] });
+    if (dark) await ctx.addInitScript(() => localStorage.setItem('pg-appearance', 'dark'));
+    return ctx.newPage();
 }
 
 async function login(p: Page) {
@@ -167,4 +188,40 @@ test('F-MI-03 넣을 서버가 없으면 저장하지 않고 창을 그대로 �
     await expect(page.locator('.mcp-monaco-editor .monaco-editor').first()).toBeVisible();
     await shot('04-nothing-to-add-editor-stays');
     expect(JSON.stringify(await readTenantMcp(page))).toBe(before);
+});
+
+test('F-MI-04 좁은 창 · 밤 테마에서도 서버 두 개를 붙여 넣으면 둘 다 등록된다', async ({ browser }) => {
+    const main = page;
+    page = await openWindow(browser, NARROW, true);
+    try {
+        await openMcpTab();
+        await expect(page.locator('html')).toHaveAttribute('data-appearance', 'dark');
+        await pasteNewJson({ mcpServers: { [DELTA]: server('delta'), [EPSILON]: server('epsilon') } });
+        await shot('w1-paste-two-narrow-dark');
+        await clickAdd();
+        await expect(page.locator('.v-snackbar:visible')).toContainText('MCP 서버 2개를 추가했습니다', { timeout: 20_000 });
+        await expect(listItem(DELTA)).toBeVisible();
+        await expect(listItem(EPSILON)).toBeVisible();
+        await shot('w2-both-registered-narrow-dark');
+        const saved = (await readTenantMcp(page)) as any;
+        expect(Object.keys(saved.mcpServers)).toEqual(expect.arrayContaining([ALPHA, BETA, GAMMA, DELTA, EPSILON]));
+    } finally {
+        await page.context().close();
+        page = main;
+    }
+});
+
+test('F-MI-05 휴대폰 폭의 설정 화면에는 MCP 서버 탭이 없다 — 관리 설정은 PC 화면에서', async ({ browser }) => {
+    const main = page;
+    page = await openWindow(browser, PHONE);
+    try {
+        await page.goto(`${BASE}/account-settings`);
+        await expect(page.getByText('계정 설정').first()).toBeVisible({ timeout: 60_000 });
+        await page.waitForTimeout(1500);
+        await expect(page.getByText('MCP 서버', { exact: true })).toHaveCount(0);
+        await shot('p1-phone-settings-no-mcp-tab');
+    } finally {
+        await page.context().close();
+        page = main;
+    }
 });

@@ -37,6 +37,16 @@
   - `03-duplicate-skipped.png` — 「1개를 추가했습니다: e2e-mi-gamma」 + 「이미 있는 이름이라 건너뜀: e2e-mi-alpha …」
   - `04-nothing-to-add-editor-stays.png` — 저장하지 않고 창 유지 · 건너뜀 알림
 - 휴대폰 폭: 휴대폰 화면은 설정 메뉴 구조가 달라(탭 대신 다른 이동) 이번 시험에 넣지 않았다 — 추가 저장 함수는 같은 것을 쓴다.
+- **12-18 실제 앱 재시험(영상 회차)** — 이 작업 트리를 `vite build` → `vite preview`(:5291, HMR 없음)로 실행하고 로컬 Supabase · completion(기준 트리 main, `DEFAULT_TENANT_ID=oqtfix`, :8197 — 화면을 열 때 호출하는 `/completion/set-tenant`)에 연결해,
+  시험 관리자로 로그인한 실제 화면에서 시험했다.
+  - 추가한 시험 항목(spec 파일만): 화면 크기 `E2E_VIEWPORT`(기본값은 기존과 같은 1440x860) · F-MI-04 좁은 창(1024) 어두운 테마에서 서버 두 개를 붙여 넣어 모두 등록되는지 확인했다 ·
+    F-MI-05 휴대폰 폭(390) 설정 화면에는 MCP 서버 탭이 없음을 확인했다(계정 설정 · 테마 설정만 표시되며, 관리 설정은 PC 화면에서 가능하다).
+  - 실행: `BASE_URL=http://127.0.0.1:5291 UX_BASE_URL=http://127.0.0.1:5291 UX_ACCOUNTS=<계정 파일> MI_SHOTS=<사진 폴더> E2E_VIEWPORT=1280x720 E2E_NARROW_VIEWPORT=1024x768 E2E_PHONE_VIEWPORT=390x844 npx playwright test playwright/e2e/mcp-server-settings` → **5 passed (38.1s)**.
+  - 사진 `openspec/specs/mcp-server-settings/e2e/results/mcp-import-all-servers/real-app-1218/` — PC 1280: `01`~`04`(앞선 시험과 같은 순서) ·
+    좁은 창 1024 어두운 테마: `w1-paste-two-narrow-dark` · `w2-both-registered-narrow-dark` · 휴대폰 390: `p1-phone-settings-no-mcp-tab`. 모두 직접 열어 확인했다(빈 화면 · 넘침 · 가림 현상은 없었다).
+  - 시험 · 녹화가 끝날 때마다 시험 테넌트의 MCP 설정을 초기 값(없음)으로 되돌렸음을 확인했다.
+  - 앞선 세 번은 로그인 단계에서 멈췄다. 공용 로컬 DB가 시험 중 복구 모드에 들어갔고(이 맥의 DB 컨테이너는 에뮬레이션으로 실행된다), 화면을 열 때 호출하는 completion :8199가 내려가 있었다.
+    이 작업용 completion(:8197)으로 바꿔 다시 실행한 결과 통과했다 — 제품 결함은 아니었다.
 
 ## 확인할 것
 
@@ -55,3 +65,16 @@
 ## 검수 요청
 
 - 검수 요청 · 2026-12-13 07:05
+
+## 영상
+
+- 데모(실제 앱 · 대역 없음): https://youtu.be/Ca-OypMnZVY (1:18, 일부 공개, 가로 1920×1080). 이 작업 트리를 빌드한 Process GPT 화면(로컬 Supabase · completion)에 시험 관리자로 로그인해 설정 › MCP 서버 → 「새 MCP 서버 추가」에 서버 두 개(ganada-docs · ganada-erp)를 붙여 넣기 → 둘 다 등록 · 「MCP 서버 2개를 추가했습니다」 → 이미 있는 이름(ganada-docs) + 새 이름(ganada-hr) → 새 이름만 등록 · 건너뜀 알림 → 이미 있는 이름만(ganada-erp) → 저장하지 않고 창 유지 → 목록의 ✏️로 ganada-docs를 열어 기존 주소가 그대로 유지됨을 보여 주었다. 서버 주소는 예약 도메인(`mcp.ganada.example`)이고 이 환경에는 MCP 검증 서비스가 없어 「검증 실패」로 보인다. 내레이션은 로컬 Qwen3-TTS(안치윤 복제)로 제작했다.
+- 구현 설명: https://youtu.be/UXGSOG1Ag2g (2:38, 일부 공개). 문제(슬라이드) → 원인(첫 이름만 가져오던 저장 함수) → 구성(새 모듈 mcpServerImport.js · 바뀐 곳) → 판단 순서 → 결정 사항 · 채택하지 않은 대안을 정리한 표 → 실제 화면(시험 사진 02 · 03 · 04 · w2 확대) → 시험 결과 · 미실시 항목 → 마무리 순서로 설명했다. 내레이션은 로컬 Qwen3-TTS로 제작했다.
+- 원본 폴더: `pgpt-pro/demo/product/mcp-import-all-servers-demo-ko/`(record.mjs — 앱은 이 작업 트리에서 `vite build` → `vite preview`) · `pgpt-pro/demo/explain/`(slug `mcp-import-all-servers-ko`).
+- 장면 사진: `openspec/specs/mcp-server-settings/e2e/results/mcp-import-all-servers-demo-ko-frame-01~05.webp`(붙여 넣기 · 둘 다 등록 · 건너뜀 · 창 유지 · 편집으로 본 원래 주소). 시험 사진은 `mcp-import-all-servers/real-app-1218/`에 있다(위 「시험」 참조).
+- 12-15 공장 회차 영상(격리 화면 사진 + macOS 목소리)은 쓰지 않았다. 해당 로컬 사본(`factory-1215/media/mcp-import-all-servers/`)은 제작 파일 삭제 대상이다.
+
+## 영상 요청
+
+- 영상 요청 · 2026-12-18 04:11 · PO · (글 없음)
+- 영상 · 2026-12-18 21:13 · 만드는 중 · 에이전트가 실제 앱 화면으로 녹화(12-17 규칙)
