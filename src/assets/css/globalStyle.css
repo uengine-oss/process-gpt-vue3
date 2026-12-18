@@ -262,10 +262,29 @@ hr {
     overflow: auto;;
 }
 
+/* 읽기 전용(비활성) 폼 칸의 바탕 — dark-readonly-form-contrast.
+   밝은 테마는 예전 #eaeaea 그대로, 밤 테마는 표면 위에 한 단계 밝은 면(--cds-bg-neutral-hover)을 쓴다.
+   (밤 테마에서 글자는 테마 글자색 --cds-text-primary(밝은 색)인데 바탕이 #eaeaea 로 박혀 대비 1.14 로 값이 보이지 않았다) */
+:root {
+    --pg-form-readonly-bg: #eaeaea;
+}
+:root[data-mode='dark'] {
+    --pg-form-readonly-bg: var(--cds-bg-neutral-hover);
+}
+/* 테마가 정해지기 전(data-mode 없음) OS 가 어두우면 토큰도 어두워진다(tokens.css 의 같은 조건) — 바탕도 함께 */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-mode='light']) {
+        --pg-form-readonly-bg: var(--cds-bg-neutral-hover);
+    }
+}
 .dynamic-form .v-field--disabled {
     opacity: 1 !important;
-    background-color: #eaeaea !important;
+    background-color: var(--pg-form-readonly-bg) !important;
     pointer-events: none !important;
+}
+/* 밤 테마: 비활성 입력 글자를 흐리게 덧칠하는 브라우저 기본값(-webkit-text-fill-color, Safari)이 있어도 테마 글자색으로 */
+:root[data-mode='dark'] .dynamic-form .v-field--disabled :is(input, textarea) {
+    -webkit-text-fill-color: currentColor;
 }
 
 .tenant-back-btn {
