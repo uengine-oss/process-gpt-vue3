@@ -33,6 +33,15 @@
   - `after-fix/01` ~ `04` — 같은 주소를 새로 고친 뒤 앱이 그려진 화면(로그인 전이라 로그인 화면, 잰 값 상자: HTTP 200 · text/html)
   - 휴대폰 390 · 밤 테마 사진은 두지 않았다 — 서버 라우팅 고침이라 화면 폭 · 테마와 무관하다.
 
+## 영상
+
+- 데모(실제 앱 · 대역 없음 · 로그인 없음): https://youtu.be/y0GOtldRu0I (1:12, 일부 공개, 가로 1920×1080). 이 작업 트리에서 빌드한 Process GPT 두 벌을 `vite preview`로 띄워 비교했다 — 고치기 전 빌드(:5311, origin/main 0bbd4340의 `vite.config.ts`) · 고친 빌드(:5312)이며, 둘 다 로컬 Supabase를 사용한다. 이번 회차에는 시험 계정이 없어 로그인하지 않았으며, 앱은 로그인 화면을 표시한다. 고치기 전 빌드에서는 `/todolist`를 열면 로그인 화면이 나오지만, `/instancelist/running`을 열고 새로 고치면 HTTP 500 · text/plain · 본문 0자의 빈 화면이 나온다. `/version-comparison`도 500이며, 페이지 안에서 보낸 준비 확인 요청(`Accept: */*`)에도 `/definition-map` · `/instancelist/running`이 500을 반환한다. 고친 빌드에서는 같은 주소가 200 text/html을 반환해 앱이 로그인 화면을 표시하고, 준비 확인 요청도 200 · 앱 index.html을 반환한다. 화면 위 띠와 가운데 상자는 브라우저 주소창이 녹화에 나오지 않아 녹화 도구가 확인한 주소 · 응답을 덧붙인 표시다. 녹화 스크립트는 장면마다 상태 코드 · 형식 · 빈 화면 · 로그인 화면 이동을 확인하고, 예상과 다르면 멈춘다. 나레이션은 로컬 Qwen3-TTS(안치윤 복제)로 생성했다.
+- 구현 설명: https://youtu.be/cjInD_TwVkM (2:30, 일부 공개). 문제(슬라이드) → 원인(글자 머리 맞춤 — 화면 주소 × 잡던 키 × Accept 표) → 개발 서버에서 문제가 드러나지 않은 이유(`spaFallbackPlugin` · `bypass`, preview는 `server.proxy`만 물려받는다) → 변경 사항(`gatewayProxyRules.js` · `vite.config.ts` · `preview.proxy` 없음 · 요청 경로) → 판단 순서(경로 조각 키 표) → 결정 사항 · 선택하지 않은 대안 넷 → 실제 화면(수정 전 · 후 시험 사진 확대) → 시험 결과와 시험하지 않은 항목(로그인한 상태에서 새로 고침) → 정리 · 검수 사항 순으로 설명한다. 나레이션은 로컬 Qwen3-TTS로 생성했다.
+- 원본 폴더: `pgpt-pro/demo/product/vite-preview-proxy-demo-ko/`(record.mjs · sections.json · cut.json · upload.json), `pgpt-pro/demo/explain/`(slug `vite-preview-proxy-ko`).
+- 장면 사진: `openspec/specs/dev-preview-routing/e2e/results/vite-preview-proxy-demo-ko-frame-01~04.webp`(수정 전 새로 고침 500 빈 화면 · 수정 전 준비 확인 요청 500 · 수정한 빌드 200 로그인 화면 · 수정한 빌드 준비 확인 요청 200).
+- 대역: 없다. 화면은 실제 빌드 그대로이며, 게이트웨이는 로컬에 없다(수정한 빌드의 게이트웨이 대상 :18088에는 수신 중인 서비스가 없지만, 화면 주소 요청은 게이트웨이에 도달하지 않으므로 영향이 없다).
+- 녹화에서 본 것: 새 결함은 없다.
+
 ## 확인할 것
 
 - 개발 서버에서도 화면 주소 일부(`/instance-viewer/<id>` · `/instance-toplist` · `/version-comparison` · `/instance-classifier-demo`)가 이제 게이트웨이 대신 앱으로 간다. 같은 원인의 같은 결함이라 함께 고쳐진다. API 경로의 라우팅은 개발 서버 · preview 모두 그대로다.
