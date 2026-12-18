@@ -74,6 +74,8 @@
 - 장면 사진: `openspec/specs/mcp-server-settings/e2e/results/mcp-import-all-servers-demo-ko-frame-01~05.webp`(붙여 넣기 · 둘 다 등록 · 건너뜀 · 창 유지 · 편집으로 본 원래 주소). 시험 사진은 `mcp-import-all-servers/real-app-1218/`에 있다(위 「시험」 참조).
 - 12-15 공장 회차 영상(격리 화면 사진 + macOS 목소리)은 쓰지 않았다. 해당 로컬 사본(`factory-1215/media/mcp-import-all-servers/`)은 제작 파일 삭제 대상이다.
 
+- 제작 파일 삭제 · 2026-12-18 22:45 · 지운 곳 28곳 · 약 69MB — `pgpt-pro/demo/product/mcp-import-all-servers-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본), `pgpt-pro/demo/explain/` 의 `diagrams/mcp-import-all-servers-ko-*.html` · `extra/mcp-import-all-servers-ko-*.png` · `narration/mcp-import-all-servers-ko/` · `preview/mcp-import-all-servers-ko/` · `out/00-mcp-import-all-servers-ko.*` · `scripts/mcp-import-all-servers-ko.json`, 12-15 공장 사본 `factory-1215/media/mcp-import-all-servers/`, 업로드 기록 · 윤문 사본이 든 scratch(`worktrees/pgfix-1213/scratch/mi-video/` 의 yt · polish · probe 등). 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(1c820161)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진 · spec 은 남겼다. 녹화용 앱 빌드(scratch `mi-video/dist`)는 같은 날 deepagents change 녹화에도 쓰여 그 뒤에 지운다. 시험 테넌트 MCP 설정은 처음 값(없음)으로 되돌렸다.
+
 ## 영상 요청
 
 - 영상 요청 · 2026-12-18 04:11 · PO · (글 없음)
