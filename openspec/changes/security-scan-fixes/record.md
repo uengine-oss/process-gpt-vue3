@@ -79,6 +79,7 @@
 
 - 가지 push(커밋 `bcb94751`) 뒤 Security Scan [50334868970](https://github.com/uengine-oss/process-gpt-vue3/actions/runs/50334868970): 다섯 잡 모두 success
   (SCA npm · SCA Maven · Secrets · SAST · IaC).
+- PR #269 `gh pr checks`(머리 `a8b1176b` 기준): 14개 모두 success — Security Scan pull_request 실행 [50354690612](https://github.com/uengine-oss/process-gpt-vue3/actions/runs/50354690612) · push 실행 [50354684011](https://github.com/uengine-oss/process-gpt-vue3/actions/runs/50354684011) 다섯 잡씩, Trivy · gitleaks · Semgrep OSS · Gateway deterministic regression.
 
 ## 확인할 것
 
