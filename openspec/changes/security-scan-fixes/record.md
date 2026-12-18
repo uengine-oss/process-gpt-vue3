@@ -95,3 +95,4 @@
   - 1280 폭에서 작업을 두 번 누르면 속성 창이 열리며 곧바로 「지침」 칸으로 초점이 이동해, 그림 위 직접 편집이 몇 글자 입력 후 끊긴다(main :5341에서도 동일). 회귀 시험은 1440 폭에서 진행해 통과했고, 영상에서는 속성 창의 「이름」 칸에서 수정했다.
   - 회귀 시험의 실행 단계에서는 이미 시험관리자로 채워진 「팀장」 역할 칸을 눌러 다시 선택한다. 다중 선택 칸이라 기존 선택이 해제된다(시험 사진 `after/20-execute-filled.png`의 빈 팀장 칸). 시험은 통과하지만 의도와 다르다.
   - 로그인 이메일 칸의 검사 문구는 영어로 고정되어 있고(`LoginForm.vue` 「E-mail must be valid」), 프로세스 아키텍처 내보내기 파일 이름의 시각은 UTC다.
+- 제작 파일 삭제 · 2026-12-19 02:39 · 지운 곳 42곳 · 약 171MB — `pgpt-pro/demo/product/security-scan-fixes-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본 · record.mjs 등 통째), `pgpt-pro/demo/explain/` 의 `diagrams/security-scan-fixes-*.html` 12 · `extra/security-scan-fixes-*.png` 20 · `narration/security-scan-fixes/` · `preview/security-scan-fixes/` · `out/00-security-scan-fixes.*` 4 · `out/segments/security-scan-fixes/` · `scripts/security-scan-fixes.json`, 녹화 · 업로드 scratch(`/tmp/ssfv`). 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(ef6398cc)한 뒤 지웠다. git 이 추적하는 장면 사진 · 시험 사진은 남겼다.
