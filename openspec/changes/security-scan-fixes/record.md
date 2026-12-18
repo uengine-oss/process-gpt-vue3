@@ -84,3 +84,14 @@
 ## 남은 것
 
 - moderate 26 · low 3, vue-i18n legacy 모드(v12 에서 없어짐), 잠금파일 미추적 — design.md Non-Goals.
+
+## 영상
+
+- 데모(실제 앱 · 대역 없음): https://youtu.be/LpEbaRwZZb8 (1:59, 일부 공개, 가로 1920×1080). 이 작업 트리에서 수정한 빌드(vite preview :5342) · 로컬 Supabase · 실행 엔진(completion :8199, 실제 서비스) 환경에 시험 테넌트 oqtfix의 시험관리자로 로그인한다. 로그인 화면 제목(고딕) → 왼쪽 메뉴의 에이전트 · 사람 동료 툴팁(v-for 안 `#activator` 자리) → 계정 설정에서 영어 ↔ 한국어 전환 → 가나정밀(가상 예시) 「휴가 신청」 정의 열기 → ✏️ 편집 모드의 속성 창에서 이름을 「휴가 신청서 제출」로 변경 → 💾 「버전 업」 저장 → 폼 미리보기 → 실행 창에서 윤가람의 시작 폼(이름 · 날짜 · 사유)을 채워 「제출 완료」 → 인스턴스 화면(엔진이 만든 팀장 검토 할 일이 칸반에 표시됨) → 사람 동료에게 메시지 보내기 → 엑셀에서 가져오기(가나정밀 구매 요청 엑셀 → BPMN) → 프로세스 아키텍처 엑셀 내보내기 순으로 진행한다. 녹화 스크립트는 장면마다 결과를 검증하고(제목 글꼴 · 툴팁 문구 · 영어 메뉴 · 저장된 정의 XML · 입력란 종류 · 다음 할 일 · 보낸 메시지 · 가져온 그림 · 받은 xlsx 머리줄), 렌더 오류가 하나라도 나면 실패로 끝낸다. 렌더 오류는 0건이다. 나레이션은 로컬 Qwen3-TTS(안치윤 복제)로 만들었다.
+- 구현 설명: https://youtu.be/-Arx-xLeBCE (2:51, 일부 공개). 문제(CI 다섯 잡 중 둘 — npm high 8 · DS-0002 HIGH 2) → 원인(Dockerfile에 USER 없음 · 예외로 가려진 항목 하나 · 의존성 세 갈래) → 취약 버전과 수정 버전 비교표 → 오류와 수정 방법(prop v-model · Vuetify activator — 대조 빌드의 렌더 오류와 수정 버전의 툴팁 · 글자 클래스 — 로그인 제목 전후 · i18n 문구 · exceljs 스트림/overrides) → Docker 비루트 실행(design.md의 순서 그림 두 장 — compose db-init · supabase CLI 이미지) → CI 전후(49273476434 빨강 → 50334868970 초록) → 실제 화면(after/ 사진 확대) → 시험 결과와 미시험 항목(moderate 26 · low 3 범위 밖) → 검수 시 확인 사항 순으로 설명한다. 나레이션은 로컬 Qwen3-TTS로 만들었다.
+- 원본 폴더: `pgpt-pro/demo/product/security-scan-fixes-demo-ko/`(record.mjs · sections.json · cut.json · upload.json · NOTES.md), `pgpt-pro/demo/explain/`(slug `security-scan-fixes`).
+- 장면 사진: `openspec/specs/dependency-security/e2e/results/security-scan-fixes-demo-ko-frame-01~06.webp`(툴팁 · 영어 화면 · 속성 창에서 이름 변경 · 실행 창 시작 폼 · 인스턴스 칸반 · 엑셀에서 가져온 BPMN).
+- 녹화 중 확인한 사항(이 change 범위 밖 · main 빌드에서도 동일, 수정하지 않음):
+  - 1280 폭에서 작업을 두 번 누르면 속성 창이 열리며 곧바로 「지침」 칸으로 초점이 이동해, 그림 위 직접 편집이 몇 글자 입력 후 끊긴다(main :5341에서도 동일). 회귀 시험은 1440 폭에서 진행해 통과했고, 영상에서는 속성 창의 「이름」 칸에서 수정했다.
+  - 회귀 시험의 실행 단계에서는 이미 시험관리자로 채워진 「팀장」 역할 칸을 눌러 다시 선택한다. 다중 선택 칸이라 기존 선택이 해제된다(시험 사진 `after/20-execute-filled.png`의 빈 팀장 칸). 시험은 통과하지만 의도와 다르다.
+  - 로그인 이메일 칸의 검사 문구는 영어로 고정되어 있고(`LoginForm.vue` 「E-mail must be valid」), 프로세스 아키텍처 내보내기 파일 이름의 시각은 UTC다.
