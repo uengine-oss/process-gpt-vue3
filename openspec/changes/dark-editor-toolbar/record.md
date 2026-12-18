@@ -80,6 +80,7 @@
 - 원본 폴더: `pgpt-pro/demo/product/dark-editor-toolbar-v2-demo-ko/`(record.mjs · sections.json · cut.json), `pgpt-pro/demo/explain/`(slug `dark-editor-toolbar-v2-ko`).
 - 장면 사진: `openspec/specs/process-definition-editor-theme/e2e/results/dark-editor-toolbar-v2-demo-ko-frame-01~04.webp`(재작업 전 밤 테마 검정 선 · 재작업 밤 테마 읽기 · 편집 모드 · 밝은 테마).
 - 녹화에서 본 것(이 change 범위 밖): 밤 테마에서 계정 설정으로 옮겨 갈 때 잠깐 보이는 불러오기 뼈대(skeleton) 화면이 밝은 회색이다. 영상에서는 그 1초를 잘라 냈다.
+- 제작 파일 삭제 · 2026-12-18 21:54 · 지운 곳 20곳 · 약 57MB — `pgpt-pro/demo/product/dark-editor-toolbar-v2-demo-ko/` 의 `rec/` · `ed/` · `narration/` · `out/`, `pgpt-pro/demo/explain/` 의 `extra/dark-editor-toolbar-v2-ko-*.png` 9 · `narration/dark-editor-toolbar-v2-ko/` · `preview/dark-editor-toolbar-v2-ko/` · `out/00-dark-editor-toolbar-v2-ko.*` 4 · `out/segments/dark-editor-toolbar-v2-ko/`. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(5848db94)한 뒤 지웠다. 다시 만들 수 있게 글 원본(record.mjs · sections.json · cut.json, explain 의 scripts · diagrams)은 남겼다.
 
 이전 버전:
 
@@ -99,3 +100,7 @@
 - 검증 · 2026-12-18 21:33 · 단계 A+B · 통과 (verify.md)
 - 검증 · 2026-12-18 21:50 · 단계 A+B · 통과 (verify.md)
 - 검증 · 2026-12-18 21:52 · 단계 A+B · 통과 (verify.md)
+
+## 검수 요청
+
+- 검수 요청 · 2026-12-18 21:54
