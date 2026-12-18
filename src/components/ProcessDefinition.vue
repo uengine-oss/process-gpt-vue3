@@ -3,9 +3,11 @@
         <v-row style="height: 100%" class="ma-0">
             <v-col class="d-flex ma-0 pa-0" style="height: 100%">
                 <v-card style="border-radius: 0px !important; border: none; height: 100%; position: relative" flat>
+                    <!-- data-canvas-overlay: 캔버스 위에 떠 있는 것 — 편집기 화면 맞춤이 이 자리를 피한다(bpmn-toolbar-lane-overlap) -->
                     <v-row
                         v-if="isViewMode && isAdmin && !isMobile"
                         class="align-center"
+                        data-canvas-overlay
                         style="
                             position: absolute;
                             left: 24px;
