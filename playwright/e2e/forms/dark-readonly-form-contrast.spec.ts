@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 
 /**
@@ -13,19 +14,32 @@ import { join } from 'node:path';
  * 두 가지로 잰다.
  *  1) 실제 빌드의 CSS — 로그인 화면의 실제 입력 칸(Vuetify VTextField)에 폼 · 비활성 표시(`.dynamic-form` ·
  *     `v-field--disabled`)를 붙여 잰다. 로그인 없이 돈다. 앱의 CSS 묶음(globalStyle · 토큰 · Vuetify 테마) 그대로다.
- *  2) 실제 화면 — 로그인해 끝난 할 일(E2E_TODO_ID)을 열어 폼의 비활성 칸을 잰다(계정 · 할 일이 있을 때만).
+ *  2) 실제 화면 — 시험 계정으로 로그인해, 시험 테넌트의 정의(E2E_SEED_DEF, 기본 `ssf_leave_request`)로
+ *     값이 든 끝난 할 일을 시험이 직접 넣고(인스턴스 · 할 일 한 줄씩) 연 뒤 폼의 비활성 칸을 재고, 끝나면 지운다.
+ *     이미 있는 끝난 할 일을 쓰려면 E2E_TODO_ID.
  *
  * 실행:
  *   E2E_FORMS=1 BASE_URL=http://127.0.0.1:5322 npx playwright test playwright/e2e/forms/dark-readonly-form-contrast.spec.ts
  *   E2E_EXPECT_BROKEN=1  고치기 전 빌드에서 밤 테마 대비가 낮은 것을 확인(비교용, 사진만)
- *   E2E_USER · E2E_PASS · E2E_TODO_ID  실제 화면 시험(끝난 할 일 — 폼 값이 들어 있는 것)
+ *   E2E_USER · E2E_PASS_FILE(계정 파일 — JSON 의 password) 또는 E2E_PASS  실제 화면 시험
+ *   E2E_SEED_DEF · E2E_SEED_ACTIVITY · E2E_SEED_FORM  시험 할 일을 넣을 정의 · 단계 · 폼(기본 ssf_leave_request · task1 · ssf_leave_request_task1_form)
+ *   E2E_TODO_ID  시험 할 일을 넣지 않고 이 끝난 할 일로(선택)
  *   E2E_VIEWPORT=1280x860 · E2E_PHONE_VIEWPORT=390x844 · E2E_SHOT_DIR
  */
 
 const ON = process.env.E2E_FORMS === '1';
 const EXPECT_BROKEN = process.env.E2E_EXPECT_BROKEN === '1';
 const USER = process.env.E2E_USER;
-const PASS = process.env.E2E_PASS;
+// 비밀번호는 명령줄에 두지 않고 계정 파일에서 읽는다(값을 찍지 않는다)
+const PASS = process.env.E2E_PASS || readPassFile(process.env.E2E_PASS_FILE);
+function readPassFile(file?: string): string | undefined {
+    if (!file) return undefined;
+    try {
+        return JSON.parse(readFileSync(file, 'utf8')).password;
+    } catch (e) {
+        return undefined;
+    }
+}
 const TODO_ID = process.env.E2E_TODO_ID || '';
 const SHOT = process.env.E2E_SHOT_DIR || 'openspec/specs/form-readonly-theme/e2e/results/dark-readonly-form-contrast';
 const size = (v: string | undefined, d: string) => {
@@ -182,37 +196,134 @@ test.describe('밤 테마 · 읽기 전용 폼 칸 대비', () => {
     }
 
     test('실제 화면 — 끝난 할 일의 폼 칸이 밤 테마에서 읽힌다', async ({ page }) => {
-        test.skip(!USER || !PASS || !TODO_ID, 'E2E_USER · E2E_PASS · E2E_TODO_ID(끝난 할 일) 필요');
-        for (const appearance of ['dark', 'light'] as const) {
-            await withAppearance(page, appearance);
-            await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-            if (/\/auth\/login/.test(page.url())) {
-                await page.locator('.cp-id input').fill(USER!);
-                await page.locator('.cp-pwd input').fill(PASS!);
-                await page.locator('.cp-login').click();
-                await expect(page).toHaveURL(/\/definition-map|\/chat|\/main/, { timeout: 60_000 });
+        test.setTimeout(180_000);
+        test.skip(!USER || !PASS, 'E2E_USER · E2E_PASS_FILE(또는 E2E_PASS) 필요');
+        await withAppearance(page, 'light');
+        // 공용 DB 가 바쁠 때 첫 로그인이 멈추는 일이 있어 세 번까지 시도한다
+        let loggedIn = false;
+        for (let attempt = 0; attempt < 3 && !loggedIn; attempt++) {
+            await page.goto('/auth/login', { waitUntil: 'load' });
+            await page.locator('.cp-id input').fill(USER!);
+            await page.locator('.cp-pwd input').fill(PASS!);
+            await page.locator('.cp-login').click();
+            loggedIn = await page
+                .waitForURL(/\/definition-map|\/chat|\/main/, { timeout: 25_000 })
+                .then(() => true)
+                .catch(() => false);
+        }
+        expect(loggedIn, '로그인하지 못함').toBe(true);
+        const seed = TODO_ID ? null : await seedDoneWorkItem(page);
+        const todoId = TODO_ID || seed!.todoId;
+        try {
+            for (const appearance of ['dark', 'light'] as const) {
+                await withAppearance(page, appearance);
+                await page.goto(`/todolist/${todoId}`, { waitUntil: 'load' });
+                await expect(page.locator('html')).toHaveAttribute('data-mode', appearance);
+                await page.locator('.dynamic-form .v-field--disabled').first().waitFor({ timeout: 60_000 });
+                await page.waitForTimeout(1500);
+                const fields = await measureFields(page, '.dynamic-form .v-field--disabled');
+                expect(fields.length).toBeGreaterThan(0);
+                const worst = fields.reduce((a, b) => (a.ratio <= b.ratio ? a : b));
+                await boxNote(
+                    page,
+                    `끝난 할 일 · ${appearance} · 비활성 칸 ${fields.length}개\n가장 낮은 대비 ${worst.ratio}\n바탕 ${worst.bg} → 보이는 색 rgb(${worst.seen})\n글자 ${worst.text}`
+                );
+                await shot(page, `todo-${appearance}`);
+                console.log(`[대비] ${appearance}: 칸 ${fields.length} · 최저 ${worst.ratio} · 바탕 ${worst.bg} · 글자 ${worst.text}`);
+                if (appearance === 'light') {
+                    for (const f of fields) expect(f.bg).toBe(LIGHT_BG);
+                } else if (EXPECT_BROKEN) {
+                    expect(worst.ratio).toBeLessThan(MIN_TEXT);
+                    continue;
+                }
+                for (const f of fields) expect(f.ratio, `${f.value}: ${f.ratio}`).toBeGreaterThanOrEqual(MIN_TEXT);
             }
-            await page.goto(`/todolist/${TODO_ID}`, { waitUntil: 'load' });
-            await page.locator('.dynamic-form .v-field--disabled').first().waitFor({ timeout: 60_000 });
-            await page.waitForTimeout(1500);
-            const fields = await measureFields(page, '.dynamic-form .v-field--disabled');
-            expect(fields.length).toBeGreaterThan(0);
-            const worst = fields.reduce((a, b) => (a.ratio <= b.ratio ? a : b));
-            await boxNote(
-                page,
-                `${appearance} · 비활성 칸 ${fields.length}개\n가장 낮은 대비 ${worst.ratio} (바탕 rgb(${worst.seen}) · 글자 ${worst.text})`
-            );
-            await shot(page, `todo-${appearance}`);
-            if (appearance === 'light') {
-                for (const f of fields) expect(f.bg).toBe(LIGHT_BG);
-            } else if (EXPECT_BROKEN) {
-                expect(worst.ratio).toBeLessThan(MIN_TEXT);
-                continue;
-            }
-            for (const f of fields) expect(f.ratio, `${f.value}: ${f.ratio}`).toBeGreaterThanOrEqual(MIN_TEXT);
+        } finally {
+            if (seed) await cleanupSeed(page, seed);
         }
     });
 });
+
+// 시험 할 일 — 시험 테넌트의 정의 하나로, 값이 든 끝난 할 일(인스턴스 · 할 일 한 줄씩). 이름 · 값은 지어낸 예시.
+const SEED_DEF = process.env.E2E_SEED_DEF || 'ssf_leave_request';
+const SEED_ACTIVITY = process.env.E2E_SEED_ACTIVITY || 'task1';
+const SEED_FORM = process.env.E2E_SEED_FORM || 'ssf_leave_request_task1_form';
+const SEED_VALUES = {
+    employee_name: '정하윤',
+    vacation_start_date: '2026-12-29',
+    vacation_end_date: '2026-12-31',
+    vacation_reason: '연말 가족 행사 참석 — 인수인계는 윤가람 님께 마쳤습니다.'
+};
+type Seed = { todoId: string; instId: string };
+
+async function seedDoneWorkItem(page: Page): Promise<Seed> {
+    const seed = { todoId: randomUUID(), instId: `${SEED_DEF}.${randomUUID()}` };
+    const error = await page.evaluate(
+        async ([s, def, activity, form, values]) => {
+            const sb = (window as any).$supabase;
+            const tenant = (window as any).$tenantName;
+            const { data: me } = await sb.auth.getUser();
+            const uid = me?.user?.id;
+            const now = new Date();
+            const start = new Date(now.getTime() - 3600_000).toISOString();
+            const end = now.toISOString();
+            const inst = await sb.from('bpm_proc_inst').insert({
+                proc_inst_id: (s as any).instId,
+                root_proc_inst_id: (s as any).instId,
+                proc_inst_name: '[시험] 휴가 신청 · 정하윤 연말 휴가',
+                proc_def_id: def,
+                status: 'COMPLETED',
+                current_activity_ids: [],
+                participants: [uid],
+                tenant_id: tenant,
+                start_date: start,
+                end_date: end
+            });
+            if (inst.error) return 'bpm_proc_inst: ' + inst.error.message;
+            const todo = await sb.from('todolist').insert({
+                id: (s as any).todoId,
+                user_id: uid,
+                username: '시험관리자',
+                proc_inst_id: (s as any).instId,
+                root_proc_inst_id: (s as any).instId,
+                proc_def_id: def,
+                activity_id: activity,
+                activity_name: '휴가 신청서 작성',
+                status: 'DONE',
+                tool: `formHandler:${form}`,
+                tenant_id: tenant,
+                start_date: start,
+                end_date: end,
+                output: { [form as string]: values }
+            });
+            return todo.error ? 'todolist: ' + todo.error.message : '';
+        },
+        [seed, SEED_DEF, SEED_ACTIVITY, SEED_FORM, SEED_VALUES] as const
+    );
+    if (error) {
+        await cleanupSeed(page, seed);
+        throw new Error(`시험 할 일을 넣지 못함 — ${error}`);
+    }
+    return seed;
+}
+
+async function cleanupSeed(page: Page, seed: Seed) {
+    const left = await page.evaluate(async (s) => {
+        const sb = (window as any).$supabase;
+        await sb.from('todolist').delete().eq('id', s.todoId);
+        await sb.from('bpm_proc_inst').delete().eq('proc_inst_id', s.instId);
+        // 할 일을 넣을 때 트리거가 만든 실행 속성도 지운다. 상태 이력(todolist_status_history)은 추가만 되는
+        // 감사 기록이라 앱 권한으로 지울 수 없다 — 남은 수를 알리고, 로컬 DB 에서 따로 지운다(record.md).
+        await sb.from('task_execution_properties').delete().eq('todo_id', s.todoId);
+        const a = await sb.from('todolist').select('id').eq('id', s.todoId);
+        const b = await sb.from('bpm_proc_inst').select('proc_inst_id').eq('proc_inst_id', s.instId);
+        const c = await sb.from('todolist_status_history').select('todo_id').eq('todo_id', s.todoId);
+        const d = await sb.from('task_execution_properties').select('todo_id').eq('todo_id', s.todoId);
+        return { rows: (a.data?.length || 0) + (b.data?.length || 0) + (d.data?.length || 0), history: c.data?.length || 0 };
+    }, seed);
+    if (left.history) console.log(`[정리] 시험 할 일 ${seed.todoId} 의 상태 이력 ${left.history}줄은 앱 권한으로 지울 수 없어 남음`);
+    expect(left.rows, '시험 할 일이 남음').toBe(0);
+}
 
 test.describe('휴대폰 · 밤 테마', () => {
     test.skip(!PHONE, 'E2E_PHONE_VIEWPORT 가 있을 때만');

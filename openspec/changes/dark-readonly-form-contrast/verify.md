@@ -1,35 +1,35 @@
-# 검증 — dark-readonly-form-contrast (2026-12-19 01:14 · 단계 A+B)
+# 검증 — dark-readonly-form-contrast (2026-12-19 08:29 · 단계 A+B)
 
 ## 요약
-proposal, 스펙 델타(form-readonly-theme, ADDED 1개), design, tasks, record, 이전 verify를 읽었습니다. 바뀐 코드 `src/assets/css/globalStyle.css:265-288`, 토큰 `src/ds/styles/tokens.css`, Playwright 시험도 직접 확인했습니다. 지난 검증의 지적 가운데 세 가지는 반영되었습니다. OS 어두움 media 블록, 스카이 테마 시험, 이름표(라벨) 대비가 그것입니다. 원인은 고정색 한 규칙이고, 이것을 테마 변수 하나로 바꿨습니다. 범위가 좁고 원칙 위반도 없습니다. 남은 큰 빈틈은 실제 끝난 할 일 화면 시나리오가 아직 돌지 않았다는 것입니다(tasks 3.3).
+proposal · 스펙 델타(`form-readonly-theme`) · design · tasks와 실제로 바뀐 코드(`src/assets/css/globalStyle.css:265-288`)를 읽었고, `tokens.css` · `appearance.ts`와 기존 스펙 7개, 열린 change 2개를 맞춰 봤습니다. 모순, 충돌, 원칙 위반은 찾지 못했습니다. 다만 고치면 좋을 점이 셋 있습니다. 스펙에 적힌 「테마 토큰」이라는 말과 밝은 테마에 그대로 박힌 `#eaeaea`가 서로 어긋나고, SHOULD 조건(OS가 어두울 때)에는 시나리오가 없고, design에는 sequenceDiagram이 없습니다.
 
 ## A. 요구사항
 | # | 항목 | 근거(파일 · 요구) | 판정 | 조치 제안 |
 |---|---|---|---|---|
-| A1 | proposal 「테마 토큰을 따르게 · 밝은 테마는 그대로」와 델타의 MUST가 같은 말을 함 | proposal.md What Changes · spec.md 「읽기 전용(비활성) 폼 칸은 테마를 따라 값이 읽힌다」 | ✅ | — |
-| A1 | 밤 테마는 「#eaeaea 아님」, 밝은 테마는 「#eaeaea」로 `data-mode`에 따라 갈림. OS 어두움 SHOULD도 `:root:not([data-mode='light'])` 조건이라 밝은 테마 MUST와 부딪치지 않음 | spec.md 본문 · `globalStyle.css:275-279` | ✅ | — |
-| A1 | 제목은 「읽기 전용(비활성)」인데 본문은 `v-field--disabled`만 다룸. `readonly`만 켠 칸은 design에만 범위 밖으로 적혀 있음 | spec.md 본문 · design.md 「결정」 마지막 항 | ⚠️ | 스펙 본문에 「`readonly`만 켠 칸은 범위 밖(이미 테마를 따름)」을 한 줄 넣기 |
-| A2 | 시나리오 4개 모두 관찰 가능한 결과(계산된 바탕색 · 대비 4.5)가 있음. 이 기능에 맞는 흐름(밤/밝은 테마 · 휴대폰 · 실제 화면)을 다룸 | spec.md 시나리오 1–4 | ✅ | — |
-| A2 | 시나리오 「끝난 할 일의 폼을 밤 테마로 연다」가 아직 검증되지 않음(시험 계정이 없어 건너뜀, 까닭은 적혀 있음) | tasks.md 3.3 `[ ]` · record.md 「물을 것」 · playwright spec 184-185행 | ⚠️ | 계정을 받으면 3.3을 돌려 결과와 사진을 record에 남긴 뒤 archive |
-| A2 | 본문 SHOULD 「테마가 정해지기 전 OS 어두움」에 시나리오가 없음 | spec.md 본문 마지막 문장 | ⚠️ | `colorScheme: 'dark'`로 `data-mode` 없이 여는 시나리오와 시험을 보태거나, SHOULD 근거를 design에 둔 채 그대로 두기 |
-| A3 | 접근성(WCAG 4.5:1), 휴대폰(390×844), 스카이 테마를 시험이 다룸. 이름표 대비도 잼 | spec.md 시나리오 2 · 3 · playwright spec 93행 · 170-178행 | ✅ | — |
-| A3 | 권한 · 여러 사용자 · 환경 변수 · 저장은 해당 없음(CSS만 바뀜) | design.md 「여러 사용자 · 여러 대」 | ✅ | — |
-| A3 | 공개 저장소의 record에 시험 테넌트 이름 `oqtfix`가 남아 있음(지난 검증의 지적이 반영되지 않음) | record.md 「물을 것」 | ⚠️ | 공개해도 되는 이름인지 확인하고, 아니면 「시험 테넌트」로만 적기 |
-| A4 | 기존 스펙 7개(요청에는 8개라고 되어 있으나 실제로는 7개)에 폼 · 테마 · disabled · 대비를 다루는 요구가 없음(Grep 0건). 새 capability를 ADDED로 둔 것이 맞음. MODIFIED는 없음 | `openspec/specs/*/spec.md` Grep | ✅ | — |
-| A5 | 열린 change 두 개(handover-artifact-worktree, handover-driven-process-identification)는 같은 CSS · 화면 · 스펙을 바꾸지 않음 | `openspec/changes/*` Grep(globalStyle · FormWorkItem · DynamicForm) | ✅ | — |
-| A5 | 열린 PR #267(dark-editor-toolbar)이 같은 `globalStyle.css`의 다른 자리를 바꿈 | record.md 「확인할 것」 | ⚠️ | 합칠 때 충돌만 확인 |
+| A1 | 밝은 테마와 밤 테마의 결과가 서로 부딪치지 않음 | spec 「읽기 전용(비활성) 폼 칸은 테마를 따라 값이 읽힌다」: 밤 테마는 대비 ≥4.5, 밝은 테마는 `#eaeaea` 그대로. proposal What Changes와 같은 말 | ✅ | — |
+| A1 | 「바탕색을 테마 토큰으로 정해야 한다(MUST)」와 밝은 테마 값의 어긋남 | 밝은 테마 값은 `--cds-*` 토큰이 아니라 `globalStyle.css:269`의 `#eaeaea` 그대로. 고르지 않은 안 표에는 「밝은 테마 모습 유지」라는 까닭이 적혀 있음 | ⚠️ | 스펙 문구를 「테마별 변수(`--pg-form-readonly-bg`)로」처럼 고쳐, 밝은 테마는 일부러 예전 값을 남긴다고 밝힐 것 |
+| A2 | 요구마다 관찰할 수 있는 결과와 시나리오가 있음 | 시나리오 4개: 밤 테마, 밝은 테마, 휴대폰 폭, 끝난 할 일의 `/todolist/<id>` 화면 | ✅ | — |
+| A2 | SHOULD(`data-mode`가 없고 OS가 어두울 때)를 확인할 시나리오가 없음 | 요구 본문 마지막 문장. 구현은 `globalStyle.css:275-279`에 있음 | ⚠️ | `prefers-color-scheme: dark` · `data-mode` 없음 시나리오를 하나 더하거나, 이 조건을 시험하지 않는다는 위임 판단을 적을 것 |
+| A2 | 대비를 재는 대상이 「값 글자」로만 정해짐 | design 「결정」에는 이름표(라벨)도 잰다고 했지만 스펙에는 라벨 요구가 없음 | ⚠️ | 라벨도 지킬 것이면 스펙 THEN에 넣고, 아니면 design의 말을 참고로 낮출 것 |
+| A3 | 접근성(WCAG 4.5:1)과 휴대폰 폭이 들어 있음. 권한 · 여러 대 · 저장은 해당 없음 | spec 시나리오 1·3, design 「여러 사용자 · 여러 대」 | ✅ | — |
+| A3 | 공개 저장소에 쓴 예시 값 | 시나리오 값의 「가나정밀」. 가상 이름으로 보이지만 실제 회사가 아닌지는 확인하지 못함 | ⚠️ | 실제 고객 이름이 아닌지 확인하고, 아예 「예시상사」처럼 누가 봐도 가상인 이름으로 바꿀 것 |
+| A4 | 기존 스펙과 충돌하거나 겹치는 것 없음 | `openspec/specs/*/spec.md` 7개에서 disabled · readonly · dark · data-mode · 테마를 찾았으나 나온 것 없음. 새 capability `form-readonly-theme`(ADDED)라 MODIFIED로 옮길 것도 없음 | ✅ | — |
+| A4 | 기존 스펙 수가 안내와 다름 | 안내는 8개라고 했지만 실제 `openspec/specs/*/spec.md`는 7개 | ⚠️ | 확인 못 함. 다른 가지에 스펙이 하나 더 있는지 볼 것 |
+| A5 | 열린 change와 겹치지 않음 | `handover-artifact-worktree`와 `handover-driven-process-identification`은 프로세스 식별 · 조직 마이닝을 다루고 폼 · 테마 · CSS를 건드리지 않음 | ✅ | — |
+| A5 | change 디렉터리 밖에서 열린 PR #266 · #267(dark-editor-toolbar)과 같은 파일을 건드릴 수 있음 | design 「재사용한 것」, 커밋 5b9fb80f에 「합쳐 보기 — 충돌 없음」이라고 적혀 있음 | ✅ | — |
 
 ## B. 설계
 | # | 항목 | 근거(파일 · 모듈) | 판정 | 조치 제안 |
 |---|---|---|---|---|
-| B1 | 새 색을 만들지 않고 기존 토큰 `--cds-bg-neutral-hover`와 `data-mode`를 다시 씀. 변수 방식은 PR #267과 같은 꼴 | `src/ds/styles/tokens.css:185` · `:230` · design.md 「재사용한 것」 | ✅ | — |
-| B1 | 이미 따로 처리하던 세 곳은 건드리지 않음. 전역 규칙 하나만 고쳐 두 번째 구현이 없음 | `_PropertyPanel.scss:723` · `BpmnPropertyPanel.vue:930` · `ProcessHierarchyProperties.vue:12569` | ✅ | — |
-| B2 | 바탕 상태를 변수 하나가 정함. 밤 테마 조건은 토큰과 같음(`[data-mode='dark']`, 그리고 media 블록의 `:not([data-mode='light'])`). `opacity` · `pointer-events` · `!important`는 그대로 | `globalStyle.css:268-284` · `tokens.css:208-209` | ✅ | — |
-| B2 | `.dynamic-form`은 FormWorkItem 말고도 `ExternalForms.vue` · `InstanceOutput.vue` · `OutputCard.vue` · `WorkItem.vue` · `ProcessFeedbackDrawer.vue`에 있음. 이 화면들의 비활성 칸도 함께 바뀌는데 design은 끝난 할 일만 다룸 | `src/**` Grep `dynamic-form` | ⚠️ | 영향받는 화면 목록을 design에 적기. 특히 외부 폼(`ExternalForms`)도 부팅 때 `data-mode`를 받는지 확인 |
-| B3 | 사람 말의 뜻을 코드로 읽는 부분이 없음. 시험의 `/\/auth\/login/`은 URL 구조를 보는 것이라 괜찮음 | `globalStyle.css:265-288` · playwright spec 189행 | ✅ | — |
-| B3 | 형식: classDiagram, 「배포 변화는 없다」, 「여러 사용자 · 여러 대」 절은 있음. sequenceDiagram 대신 flowchart를 씀. `openspec/config.yaml` · `schemas/`가 저장소에 없어 형식 원문은 확인 못 함 | design.md 「그림」 · `openspec/` Glob(AGENTS.md · project.md만 있음) | ⚠️ | 「CSS만 바뀌어 호출 순서가 없으므로 sequenceDiagram 생략」을 한 줄 적기 |
-| B4 | 결정(변수, 밤 테마 text-fill, OS 어두움 media)이 요구의 MUST · SHOULD와 하나씩 맞고, 요구 밖의 일은 하지 않음 | design.md 「결정」 · spec.md 본문 | ✅ | — |
-| B4 | 시험은 로그인 칸 DOM을 복사해 잰 것이라 `disableFormHTML`을 거친 실제 칸이 아님(Risks에 적혀 있음) | design.md 「Risks」 · record.md 「시험」 | ⚠️ | A2의 3.3 실제 화면 시험으로 메우기 |
+| B1 | 새로 만든 것은 CSS 변수 하나이고, 값은 기존 토큰을 다시 씀 | `globalStyle.css:272`가 `tokens.css:185`의 `--cds-bg-neutral-hover`를 씀. 글자색은 기존 `--cds-text-primary`(`tokens.css:173`) | ✅ | — |
+| B1 | 칸 컴포넌트마다 따로 고치지 않고 원인인 전역 규칙 하나만 바꿈 | design 「고르지 않은 안」 4번째 줄. 다른 비활성 칸 규칙(`_PropertyPanel.scss:723`, `BpmnPropertyPanel.vue:930`, `ProcessHierarchyProperties.vue:12569`)은 건드리지 않음 | ✅ | — |
+| B2 | 기존 계약을 깨지 않음. 밝은 테마는 값이 같고, 글자 칠하기는 밤 테마에만 걸림 | `globalStyle.css:269,286`. `appearance.ts:50`은 sky와 light 모두 `data-mode="light"`라 같은 값을 받음 | ✅ | — |
+| B2 | 이른 렌더용 media 블록이 토큰 레이어와 같은 조건을 씀 | `globalStyle.css:275-277`과 `tokens.css:208-209`가 둘 다 `:root:not([data-mode="light"])`. 특이도 (0,2,0)이라 `:root` 기본값을 덮음 | ✅ | — |
+| B3 | 사람 말의 뜻을 정규식이나 낱말로 읽는 코드가 없음(CSS만 바뀜). 새 환경 변수 · 권한 · 서버 변경도 없음 | `globalStyle.css:265-288` | ✅ | — |
+| B3 | design 형식: classDiagram 있음, 「배포 변화는 없다」 있음, 「여러 사용자 · 여러 대」 절 있음. sequenceDiagram은 없고 flowchart로 대신함 | design.md 「그림」 · 「여러 사용자 · 여러 대」. `openspec/config.yaml`과 `openspec/schemas/`는 저장소에 없어 맞춰 보지 못함 | ⚠️ | CSS만 바꾸는 변경이라 sequenceDiagram을 그릴 흐름이 없다는 위임 판단을 한 줄 적을 것 |
+| B4 | 요구와 설계가 1:1로 맞음. 바탕 변수는 MUST 1·3, 밤 테마 대비는 MUST 2, media 블록은 SHOULD, 시험은 tasks 3.1–3.3 | design 「결정」, tasks.md | ✅ | — |
+| B4 | 설계가 요구 밖의 일을 함: 밤 테마의 `-webkit-text-fill-color: currentColor`, 라벨 대비 측정 | `globalStyle.css:286-288`, design 「결정」 | ⚠️ | 이 규칙이 지키는 결과(Safari에서도 대비 ≥4.5)를 스펙 요구나 시나리오에 적을 것 |
+| B4 | 시험이 감사 기록(`todolist_status_history`)을 남김 | design Risks, record.md. 로컬 DB에서만 생김 | ⚠️ | 시험이 남기는 줄을 지우는 방법을 tasks에도 적을 것 |
 
 ## 고칠 것
 없음
@@ -39,4 +39,4 @@ proposal, 스펙 델타(form-readonly-theme, ADDED 1개), design, tasks, record,
 
 판정: 통과
 
-<!-- spec-check · 2026-12-19 01:14 · 단계 all · 모델 opus · 50초 · docs=f7816f7a49d9c19e · 이 파일은 spec-check.py 가 씀 — 손으로 판정을 바꾸지 않는다 -->
+<!-- spec-check · 2026-12-19 08:29 · 단계 all · 모델 opus · 62초 · docs=54879f94bd9e4933 · 이 파일은 spec-check.py 가 씀 — 손으로 판정을 바꾸지 않는다 -->
