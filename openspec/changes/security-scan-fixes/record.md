@@ -105,3 +105,7 @@
 - 제작 파일 삭제 · 2026-12-19 02:39 · 지운 곳 42곳 · 약 171MB — `pgpt-pro/demo/product/security-scan-fixes-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본 · record.mjs 등 통째), `pgpt-pro/demo/explain/` 의 `diagrams/security-scan-fixes-*.html` 12 · `extra/security-scan-fixes-*.png` 20 · `narration/security-scan-fixes/` · `preview/security-scan-fixes/` · `out/00-security-scan-fixes.*` 4 · `out/segments/security-scan-fixes/` · `scripts/security-scan-fixes.json`, 녹화 · 업로드 scratch(`/tmp/ssfv`). 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(ef6398cc)한 뒤 지웠다. git 이 추적하는 장면 사진 · 시험 사진은 남겼다.
 - 검증 · 2026-12-19 02:41 · 단계 A+B · 고칠 것 1 · 물을 것 0 → 곧바로 구현하는 change — 계획 검토 없이: 고칠 것은 구현자가 고치고, 물을 것은 오케스트레이터가 사용자에게 (verify.md)
 - 검증 · 2026-12-19 02:50 · 단계 A+B · 통과 (verify.md)
+
+## 검수 요청
+
+- 검수 요청 · 2026-12-19 02:53
