@@ -58,3 +58,7 @@
 ## 검수 요청
 
 - 검수 요청 · 2026-12-19 00:43
+
+## PR
+
+- https://github.com/uengine-oss/process-gpt-vue3/pull/268 (2026-12-19 00:44 열림 · main 대상 · draft 아님)
