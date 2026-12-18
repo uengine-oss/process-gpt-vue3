@@ -1,0 +1,6 @@
+[pg-nonroot] 옛 이미지(public.ecr.aws/supabase/postgres:15.8.1.085, root 로 시작)로 볼륨을 먼저 초기화
+[pg-nonroot] ssf-test/supabase-postgres-ontological:085 (cli) 를 이미지 USER(postgres) 로 띄운다
+[pg-nonroot] PID 1 uid=105 · postgres 서버 uid=105
+[pg-nonroot] 확장 age 확인: 1
+[pg-nonroot] 확장 ontological 확인: ontological|0.1.0
+[pg-nonroot] PASS — ssf-test/supabase-postgres-ontological:085 (cli, 옛 볼륨 public.ecr.aws/supabase/postgres:15.8.1.085) 비루트로 기동
