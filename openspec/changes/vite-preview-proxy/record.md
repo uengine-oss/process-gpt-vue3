@@ -41,6 +41,7 @@
 - 장면 사진: `openspec/specs/dev-preview-routing/e2e/results/vite-preview-proxy-demo-ko-frame-01~04.webp`(수정 전 새로 고침 500 빈 화면 · 수정 전 준비 확인 요청 500 · 수정한 빌드 200 로그인 화면 · 수정한 빌드 준비 확인 요청 200).
 - 대역: 없다. 화면은 실제 빌드 그대로이며, 게이트웨이는 로컬에 없다(수정한 빌드의 게이트웨이 대상 :18088에는 수신 중인 서비스가 없지만, 화면 주소 요청은 게이트웨이에 도달하지 않으므로 영향이 없다).
 - 녹화에서 본 것: 새 결함은 없다.
+- 제작 파일 삭제 · 2026-12-19 00:42 · 지운 곳 35곳 · 약 310MB — `pgpt-pro/demo/product/vite-preview-proxy-demo-ko/`(녹화 · 편집 · 나레이션 · 최종본 · record.mjs 등 통째), `pgpt-pro/demo/explain/` 의 `diagrams/vite-preview-proxy-ko-*.html` 8 · `extra/vite-preview-proxy-ko-*.png` 12 · `narration/vite-preview-proxy-ko/` · `preview/vite-preview-proxy-ko/` · `out/00-vite-preview-proxy-ko.*` 4 · `out/segments/vite-preview-proxy-ko/` · `scripts/vite-preview-proxy-ko.json`, `chapters/capture/slides/` 의 제목 카드 2, scratch 의 녹화용 빌드 두 벌(`vpp-dist-before` · `vpp-dist-after`) · 대본 초안 · 업로드 기록. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(0a7b0ccc)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진은 남겼다.
 
 ## 확인할 것
 
