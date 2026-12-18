@@ -92,15 +92,15 @@ Medium/Low는 게이트 대상이 아니다. 조치 후 npm Moderate 5 · Low 1�
 | `Dockerfile` (프론트) | non-root(1000)로 실행. 빌드 산출물은 `/opt/www-dist`에 두고 `run.sh`가 `/opt/www`로 복사 → 읽기 전용 루트 FS에서도 동작. `--read-only` + tmpfs 실행 검증 완료 |
 | `gateway/Dockerfile` | temurin 21 JRE, uid 10001, `apt-get` 제거. 읽기 전용 실행 검증 완료 |
 | `proxies/litellm-proxy/Dockerfile` | uid 10001 |
+| `supabase/age/Dockerfile`, `supabase/ontological/Dockerfile` (2026-12 추가) | `USER postgres`. supabase CLI 진입점이 root 로 쓰던 `/etc/postgresql.schema.sql` · `migrate.sh` 와 새 볼륨의 데이터 디렉터리를 미리 postgres 소유로 둔다. 새 볼륨 · 옛 볼륨 기동과 확장 생성 검증 — `scripts/security/postgres-nonroot-smoke.sh` |
+| `docker-compose/supabase-postgres-age/Dockerfile` (2026-12 추가) | `USER postgres`. bind mount 데이터 디렉터리의 소유자 맞추기(예전 진입점의 root 단계)는 compose 의 일회성 `db-init` 서비스로 떼어 냈다 |
 | `kubernetes/*.yaml`, `gateway/kubernetes/deployment.yml` | pod seccomp `RuntimeDefault`, 컨테이너 `readOnlyRootFilesystem` · `allowPrivilegeEscalation: false` · `capabilities.drop: ALL`, `/tmp` emptyDir. 프론트는 `/opt/www` emptyDir + `runAsNonRoot` |
 
 > 이 저장소의 `kubernetes/` 매니페스트는 참고용이다. 실제 배포는 GitOps 저장소 `uengine-oss/process-gpt-k8s`가 담당한다. 같은 보안 설정을 그쪽에도 반영해야 하며, 프론트의 `/opt/www` emptyDir은 이번 변경 이후 빌드된 이미지에서만 동작한다.
 
 **예외 (`.trivyignore.yaml`)**
 
-| ID | 경로 | 사유 | 만료 |
-|---|---|---|---|
-| DS-0002 | `docker-compose/supabase-postgres-age/Dockerfile` | postgres entrypoint가 root로 시작해 gosu로 강등하는 구조. USER 변경 시 initdb 실패 | 2027-03-31 |
+없음. 2026-12-19 까지 DS-0002 `docker-compose/supabase-postgres-age/Dockerfile`(postgres 진입점이 root 로 시작해 gosu 로 내려가는 구조라 USER 를 바꾸면 initdb 가 실패한다는 사유, 만료 2027-03-31)이 있었으나, root 단계를 compose 의 `db-init` 으로 떼어 내 고치고 지웠다(OpenSpec change `security-scan-fixes`).
 
 ## 3. 상시 점검 (CI)
 
