@@ -488,6 +488,8 @@ hr {
 :root[data-mode='dark'] {
     --pg-bpmn-bar-bg: color-mix(in srgb, var(--cds-surface-1) 92%, transparent);
     --pg-bpmn-bar-bg-soft: color-mix(in srgb, var(--cds-surface-1) 88%, transparent);
+    /* 연결선(시퀀스 플로) · 화살촉 색 — 렌더러가 dsColor('flow') 로 읽어 SVG 속성에 쓴다(밝은 테마에는 없음 → 검정) */
+    --bpmn-flow: var(--cds-text-secondary);
 }
 /* color-mix 를 모르는 브라우저 — 반투명 대신 불투명 표면색(막대가 투명해지지 않게) */
 @supports not (color: color-mix(in srgb, white 50%, transparent)) {

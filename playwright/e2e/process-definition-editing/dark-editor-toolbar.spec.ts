@@ -14,6 +14,7 @@ import { join } from 'node:path';
  *   E2E_LIVE=1 E2E_USER=.. E2E_PASS=.. E2E_DEF_ID=.. BASE_URL=http://127.0.0.1:5296 \
  *     npx playwright test playwright/e2e/process-definition-editing/dark-editor-toolbar.spec.ts
  *   E2E_EXPECT_BROKEN=1  고치기 전 코드에서 밤 테마의 막대 바탕이 밝게 남는 것을 확인(비교용, 사진만)
+ *   E2E_EXPECT_FLOWS_BROKEN=1  연결선 재작업 전 코드에서 밤 테마의 연결선 · 화살촉이 검정으로 남는 것을 확인(비교용)
  *   E2E_VIEWPORT=1440x860 · E2E_NARROW_VIEWPORT=1024x768 · E2E_PHONE_VIEWPORT=390x844 · E2E_SHOT_DIR
  *
  * 전제: 시험 테넌트의 시험 전용 정의를 쓴다 — 정의를 열기 전에 그 정의의 편집 잠금(lock 행)을 지우므로, 남이 편집 중인 정의에 돌리지 않는다.
@@ -25,6 +26,8 @@ const USER = process.env.E2E_USER;
 const PASS = process.env.E2E_PASS;
 const DEF_ID = process.env.E2E_DEF_ID || '';
 const EXPECT_BROKEN = process.env.E2E_EXPECT_BROKEN === '1';
+// 연결선 재작업(12-18 사용자 피드백) 전 코드 — 막대는 고쳐졌고 연결선만 검정인 빌드에서 결함을 확인할 때
+const EXPECT_FLOWS_BROKEN = process.env.E2E_EXPECT_FLOWS_BROKEN === '1';
 const SHOT = process.env.E2E_SHOT_DIR || 'openspec/specs/process-definition-editor-theme/e2e/results/dark-editor-toolbar';
 const size = (v: string | undefined, d: string) => {
     const [width, height] = (v || d).split('x').map(Number);
@@ -148,6 +151,85 @@ async function measure(page: Page, sel: string): Promise<Bar> {
     }, sel);
 }
 
+type Flows = { count: number; minStroke: number; minMarker: number; minLabel: number; labels: number; stroke: string; marker: string; label: string; backgrounds: string[] };
+
+/**
+ * 연결선(시퀀스 플로) 색을 잰다 — 선 · 화살촉(marker) · 선 이름표의 계산된 색과, 선이 지나가는 바탕(캔버스 · 레인 채움) 중
+ * 가장 대비가 낮은 쪽의 대비(WCAG). 바탕은 캔버스 쪽 가장 가까운 불투명 조상과 레인 도형의 채움색.
+ */
+async function measureFlows(page: Page): Promise<Flows> {
+    return page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 1;
+        const x = c.getContext('2d', { willReadFrequently: true })!;
+        const rgba = (v: string) => {
+            if (!v || v === 'none' || v === 'transparent') return null;
+            x.clearRect(0, 0, 1, 1);
+            x.fillStyle = 'rgba(0, 0, 0, 0)';
+            x.fillStyle = v;
+            x.fillRect(0, 0, 1, 1);
+            const d = x.getImageData(0, 0, 1, 1).data;
+            return [d[0], d[1], d[2], d[3] / 255];
+        };
+        const lum = (q: number[]) => {
+            const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+            return 0.2126 * f(q[0]) + 0.7152 * f(q[1]) + 0.0722 * f(q[2]);
+        };
+        const ratio = (a: number[], b: number[]) => {
+            const [h, l] = [lum(a), lum(b)].sort((p, q) => q - p);
+            return (h + 0.05) / (l + 0.05);
+        };
+        const svg = document.querySelector('.djs-container svg');
+        let base = [255, 255, 255];
+        for (let p = svg?.parentElement || null; p; p = p.parentElement) {
+            const b = rgba(getComputedStyle(p).backgroundColor);
+            if (b && b[3] > 0.95) {
+                base = b.slice(0, 3);
+                break;
+            }
+        }
+        const backgrounds = [base];
+        document.querySelectorAll('.djs-shape[data-element-id^="Lane_"] .djs-visual > rect').forEach((r) => {
+            const f = rgba(getComputedStyle(r).fill);
+            if (f && f[3] > 0) backgrounds.push([0, 1, 2].map((i) => f[i] * f[3] + base[i] * (1 - f[3])));
+        });
+        const worst = (col: number[]) => Math.min(...backgrounds.map((b) => ratio(col, b)));
+        let minStroke = Infinity, minMarker = Infinity, minLabel = Infinity, count = 0, labels = 0;
+        let stroke = '', marker = '', label = '';
+        document.querySelectorAll('.djs-connection[data-element-id^="SequenceFlow"]').forEach((el) => {
+            const path = el.querySelector('.djs-visual > path') as SVGPathElement | null;
+            if (!path) return;
+            count++;
+            stroke = getComputedStyle(path).stroke;
+            const s = rgba(stroke);
+            if (s) minStroke = Math.min(minStroke, worst(s.slice(0, 3)));
+            const ref = (path.getAttribute('marker-end') || getComputedStyle(path).markerEnd || '').match(/#([^)"']+)/);
+            const mk = ref ? document.getElementById(ref[1]) : null;
+            const mp = mk?.querySelector('path');
+            if (mp) {
+                marker = getComputedStyle(mp).fill;
+                const m = rgba(marker);
+                if (m) minMarker = Math.min(minMarker, worst(m.slice(0, 3)));
+            }
+        });
+        // 글자를 실제로 칠하는 것은 text 안의 tspan 이다(bpmn-js 이름표 — text 자체가 .djs-label)
+        document.querySelectorAll('.djs-shape[data-element-id^="SequenceFlow"][data-element-id$="_label"] tspan').forEach((t) => {
+            labels++;
+            label = getComputedStyle(t).fill;
+            const l = rgba(label);
+            if (l) minLabel = Math.min(minLabel, worst(l.slice(0, 3)));
+        });
+        const r2 = (n: number) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : n);
+        return {
+            count, labels, stroke, marker, label,
+            minStroke: r2(minStroke), minMarker: r2(minMarker), minLabel: r2(minLabel),
+            backgrounds: backgrounds.map((b) => `rgb(${b.map((v) => Math.round(v)).join(',')})`)
+        };
+    });
+}
+const describeFlows = (f: Flows) =>
+    `연결선 ${f.count}개: 선 ${f.stroke} 대비 최저 ${f.minStroke} · 화살촉 ${f.marker} 대비 최저 ${f.minMarker} · 이름표 ${f.labels}개 ${f.label} 대비 최저 ${f.minLabel} (바탕 ${f.backgrounds.join(' · ')})`;
+
 async function overlay(page: Page, text: string) {
     await page.evaluate((t) => {
         const el = document.createElement('pre');
@@ -235,13 +317,76 @@ test.describe('밤 테마 — 프로세스 정의 편집기 도구 막대', () =
         expect((hi + 0.05) / (lo + 0.05), `강조색 ${hover!.color} 대비`).toBeGreaterThanOrEqual(3);
     });
 
+    test('밤 테마에서 연결선 · 화살촉 · 선 이름표가 바탕과 구분된다(읽기 · 편집 모드)', async ({ page }) => {
+        test.skip(EXPECT_BROKEN, '막대 고치기 전 비교 실행에서는 건너뜀');
+        await page.setViewportSize(VIEWPORT);
+        await login(page, 'dark');
+        await openDefinition(page);
+        const read = await measureFlows(page);
+        await overlay(page, `${EXPECT_FLOWS_BROKEN ? '연결선 고치기 전 코드' : '고친 코드'} — 밤 테마 읽기 모드\n${describeFlows(read)}`);
+        await shot(page, 'f1-dark-flows-read');
+        await clearOverlay(page);
+        await editMode(page);
+        const edit = await measureFlows(page);
+        await overlay(page, `${EXPECT_FLOWS_BROKEN ? '연결선 고치기 전 코드' : '고친 코드'} — 밤 테마 편집 모드\n${describeFlows(edit)}`);
+        await shot(page, 'f2-dark-flows-edit');
+        await clearOverlay(page);
+        for (const [mode, f] of [
+            ['읽기 모드', read],
+            ['편집 모드', edit]
+        ] as const) {
+            expect(f.count, `${mode}: 연결선이 그려져 있다`).toBeGreaterThan(0);
+            expect(f.labels, `${mode}: 선 이름표가 있다`).toBeGreaterThan(0);
+            // 이름표는 원래 테마 글자색 — 고치기 전에도 보였다(4.5:1 글자 대비)
+            expect(f.minLabel, `${mode}: ${describeFlows(f)}`).toBeGreaterThanOrEqual(4.5);
+            if (EXPECT_FLOWS_BROKEN) {
+                expect(f.minStroke, `고치기 전 ${mode}: 선이 바탕과 거의 구분되지 않는다 — ${describeFlows(f)}`).toBeLessThan(3);
+                continue;
+            }
+            expect(f.minStroke, `${mode}: 선 대비 3:1 이상 — ${describeFlows(f)}`).toBeGreaterThanOrEqual(3);
+            expect(f.minMarker, `${mode}: 화살촉 대비 3:1 이상 — ${describeFlows(f)}`).toBeGreaterThanOrEqual(3);
+        }
+        if (EXPECT_FLOWS_BROKEN) return;
+
+        // 밤 테마에서 저장해도 저장된 XML 의 연결선 DI 에 색 속성이 생기지 않는다(보이는 색만 테마)
+        const save = await iconButton(page, "'save'");
+        expect(save, '편집 모드의 저장 단추').not.toBeNull();
+        await save!.click();
+        const dialog = page.locator('.v-overlay__content:visible').last();
+        await dialog.getByRole('button', { name: /^\s*저장\s*$/ }).last().waitFor({ timeout: 20_000 });
+        await dialog.getByRole('button', { name: /^\s*저장\s*$/ }).last().click();
+        await page.waitForTimeout(8000);
+        const stored = await page.evaluate(async (id) => {
+            const { data } = await (window as any).$supabase.from('proc_def').select('bpmn').eq('id', id).single();
+            const doc = new DOMParser().parseFromString(data?.bpmn || '', 'text/xml');
+            let edges = 0;
+            const colored: string[] = [];
+            doc.querySelectorAll('*').forEach((el) => {
+                if (el.localName !== 'BPMNEdge') return;
+                edges++;
+                for (const a of Array.from(el.attributes)) if (/(stroke|color)/i.test(a.name)) colored.push(`${el.getAttribute('bpmnElement')} ${a.name}=${a.value}`);
+            });
+            return { edges, colored };
+        }, DEF_ID);
+        await overlay(page, `밤 테마에서 저장한 뒤 — DB 의 정의 XML\n연결선 그림(BPMNEdge) ${stored.edges}개 · 색 속성 ${stored.colored.length}개`);
+        await shot(page, 'f3-dark-saved-xml');
+        await clearOverlay(page);
+        expect(stored.edges).toBeGreaterThan(0);
+        expect(stored.colored, '저장된 연결선 DI 에 색 속성이 없다').toEqual([]);
+    });
+
     test('밝은 테마에서는 막대 색이 예전 그대로다', async ({ page }) => {
         await page.setViewportSize(VIEWPORT);
         await login(page, 'light');
         await openDefinition(page);
         await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute('data-mode'))).toBe('light');
         const zoomBar = await measure(page, BARS.zoomBar);
+        const flows = await measureFlows(page);
         await shot(page, '04-light-read-mode');
+        // 밝은 테마의 연결선 · 화살촉은 예전 그대로 검정
+        expect(flows.count, '연결선이 그려져 있다').toBeGreaterThan(0);
+        expect(flows.stroke, describeFlows(flows)).toBe('rgb(0, 0, 0)');
+        expect(flows.marker, describeFlows(flows)).toBe('rgb(0, 0, 0)');
         await editMode(page);
         const palette = await measure(page, BARS.palette);
         const controls = await measure(page, BARS.controls);
