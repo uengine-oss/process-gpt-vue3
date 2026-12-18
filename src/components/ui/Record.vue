@@ -1,5 +1,5 @@
 <template>
-    <v-dialog v-model="recordingMode" fullscreen>
+    <v-dialog v-model="localRecordingMode" fullscreen>
         <div class="record-container">
             <v-btn
                 class="record-close-btn"
@@ -98,6 +98,7 @@ export default {
     },
     data() {
         return {
+            localRecordingMode: this.recordingMode,
             isRecording: false,
             isLoading: false,
             isAudioPlaying: false,
@@ -112,6 +113,12 @@ export default {
             webglSupported: false, // WebGL 지원 여부
             isUserSpeaking: false // 사용자 음성 감지 상태
         };
+    },
+
+    watch: {
+        recordingMode(newVal) {
+            this.localRecordingMode = newVal;
+        }
     },
 
     mounted() {

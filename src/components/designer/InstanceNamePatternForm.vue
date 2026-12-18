@@ -1,6 +1,6 @@
 <template>
     <div class="pa-2">
-        <v-text-field label="Pattern" v-model="pattern"></v-text-field>
+        <v-text-field label="Pattern" v-model="localPattern"></v-text-field>
         <div v-html="explanation" class="px-2 pb-5"></div>
     </div>
 </template>
@@ -13,8 +13,16 @@ export default {
             default: ''
         }
     },
+    data() {
+        return {
+            localPattern: this.pattern
+        };
+    },
     watch: {
-        pattern: {
+        pattern(newVal) {
+            this.localPattern = newVal;
+        },
+        localPattern: {
             handler(newVal) {
                 this.$emit('update', newVal);
             }

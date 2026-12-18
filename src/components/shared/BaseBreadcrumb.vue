@@ -17,7 +17,7 @@ const props = defineProps({
                         <template v-slot:divider v-if="breadcrumbs">
                             <v-icon>mdi-circle-small</v-icon>
                         </template>
-                        <template v-slot:title="{ item }">
+                        <template v-slot:title="{ item }: any">
                             <h6 class="text-medium-emphasis">{{ item.title }}</h6>
                         </template>
                     </v-breadcrumbs>
