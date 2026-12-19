@@ -24,6 +24,10 @@
 
 - 띄운 것: 이 작업 트리를 `vite build`(`VITE_FF_DEV_ROUTES=true` — 편집기 시험 페이지를 열려고) → `vite preview`(HMR 없음). 고치기 전 빌드(origin/main 0bbd4340, :5321) · 띠만 고친 빌드(`safeZoom` 의 좌표 고침 전, :5332) · 다 고친 빌드(:5333).
 - 단위 `src/components/customBpmn/canvasOverlayFit.test.js`: **7 passed** — 1024 정의 화면 꼴의 상자로 위 띠 56 · 아래 띠 220, 캔버스 밖 · 크기 없는 상자 빼기, 60% 상한, 띠 0 이면 예전 `fitDiagramToViewport` 식과 같은 배율 · 자리, 띠가 있으면 도면 위 · 아래 끝이 띠 안쪽, 배율 한도와 잘못된 입력, 도구 목록.
+- 회귀 확인(tasks 3.6, 2026-12-19 검수 요청 뒤 — 코드는 바꾸지 않고 시험 결과만 더함): 같은 편집기를 쓰는 **프로세스 체계 설계 화면**(`ProcessHierarchyDesigner`). 같은 spec 의 「프로세스 체계 설계 화면(회귀 확인)」 — 시험 정의 둘을 넣고 `/process-hierarchy?id=<id>` 를 1440 · 1024 × 밝은 · 밤 테마로 열어(처음 연 읽기 모드) 잰 뒤 지운다.
+  - 고치기 전 빌드(origin/main, :5341): **2 passed**(가린 곳 기록) — 1440 **4곳**(「기타」 · 「지주회사」 ← 최소 지도), 1024 **8곳**(위에 더해 「소프트웨어」 · 「PL」).
+  - 고친 빌드(#271 머리 b7241a2b, :5343): **2 passed** — 모두 **0곳**. 화면의 「읽기 전용으로 표시됩니다」 안내 · 확대 막대 아래, 최소 지도 위에 도면이 놓인다. 시험 정의 · 잠금 행 0줄 확인.
+  - 사진: `before-fix/hier-{1440,1024}-{light,dark}-{1,2}.png` · `after-fix/` 같은 이름.
 - 전체 단위(`node --test "src/**/*.test.js" "mobile/**/*.test.js"`): 1314건 중 1299 통과 · 15 실패 — 실패는 손대지 않은 두 파일 `src/views/chat/ChatRoomPage.serverContent.test.js`(5) · `mobile/src/lib/agentChat.test.js`(10, Node 25 의 `globalThis.localStorage` 탓)로 이 change 와 무관(같은 날 vite-preview-proxy 작업 트리에서도 같음).
 - Playwright `playwright/e2e/process-definition-editing/bpmn-toolbar-lane-overlap.spec.ts` — 편집기 시험 페이지 `/bpmn-auto-layout-e2e`(로그인 없이 같은 `BpmnUengine` 편집기, 저장소의 예시 정의 `public/case/uengine6-definitions/01-purchase-request.bpmn`(레인 5) · `02-srms.bpmn`(레인 6)). 처음 맞춘 화면에서 풀 · 레인 이름 글자 상자(`playwright-lane-*` · `playwright-participant-*` 의 `text`)와 도구 상자가 겹치는지 화면 좌표로 잰다. 1024 × 768 · 1440 × 860 × 밝은 · 밤 테마 × 읽기 · 편집 모드 × 정의 둘.
   - 고치기 전 빌드(`E2E_EXPECT_BROKEN=1`): **9 passed · 2 skipped** — 비교 시험 「1024 읽기 · 편집 모드에서 레인 이름이 가린다」가 가린 곳을 찾음. 사진의 잰 값: 1024 편집 「소프트웨어」 · 「하드웨어」 ← 최소 지도, 1024 읽기 「기타」 · 「소프트웨어」 ← 최소 지도, 1440 편집 SRMS 「PL」 · 「PM」 ← 최소 지도(도면이 1배율로 캔버스를 넘침).
@@ -56,7 +60,7 @@
 
 ## 물을 것
 
-- 없음(시험 계정은 2026-12-19 조정자가 알려 줌). 같은 편집기를 쓰는 프로세스 체계 설계 화면의 회귀 확인(tasks 3.6)은 아직이다.
+- 없음. 프로세스 체계 설계 화면 회귀 확인(tasks 3.6)도 마쳤다(고치기 전 4 · 8곳 → 0곳). 그림 보기(`BpmnUengineViewer`)의 같은 겹침은 후속 change vue3/bpmn-viewer-zoombar-lane-overlap 으로 고친다.
 
 ## PR
 

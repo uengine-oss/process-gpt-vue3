@@ -16,4 +16,4 @@
 - [x] 3.3 화면 사진 `openspec/specs/process-definition-editor-layout/e2e/results/bpmn-toolbar-lane-overlap/{before-fix,after-fix}/`
 - [x] 3.4 실제 정의 화면(`/definitions/<id>`) — 시험 정의 둘을 넣고 1024 · 1440 × 밝은 · 밤 × 읽기 · 편집 모드로 잼(고치기 전 12곳 · 18곳 → 고친 뒤 0곳), 끝나면 지움
 - [x] 3.5 스펙 델타 · design.md · record.md, spec-check
-- [ ] 3.6 다른 화면 회귀(같은 편집기를 쓰는 프로세스 체계 설계 `ProcessHierarchyDesigner.vue`) — 시험 계정을 받으면 확인한다. 인스턴스 진행 등은 `BpmnUengineViewer.vue` 라 닿지 않음
+- [x] 3.6 다른 화면 회귀(같은 편집기를 쓰는 프로세스 체계 설계 `ProcessHierarchyDesigner.vue`) — `/process-hierarchy?id=<시험 정의>` 를 1440 · 1024 × 밝은 · 밤 테마로 열어 잼: 고치기 전 4곳 · 8곳(최소 지도) → 고친 뒤 0곳. 인스턴스 진행 등은 `BpmnUengineViewer.vue` 라 닿지 않음(후속 change bpmn-viewer-zoombar-lane-overlap)

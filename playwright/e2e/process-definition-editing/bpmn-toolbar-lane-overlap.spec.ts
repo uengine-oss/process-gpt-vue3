@@ -384,3 +384,41 @@ test.describe('실제 정의 화면', () => {
         });
     }
 });
+
+// 같은 편집기(BpmnUengine)를 쓰는 프로세스 체계 설계 화면 — 회귀 확인(tasks 3.6). 화면이 처음 연 모드 그대로 잰다.
+test.describe('프로세스 체계 설계 화면(회귀 확인)', () => {
+    test.describe.configure({ timeout: 300_000 });
+    for (const vp of WIDTHS) {
+        test(`${vp.width} · 밝은 · 밤 테마 — /process-hierarchy?id=<시험 정의>`, async ({ page }) => {
+            test.skip(!USER || !PASS, 'E2E_USER · E2E_PASS_FILE(또는 E2E_PASS) 필요');
+            await page.setViewportSize(vp);
+            const hits: string[] = [];
+            await setAppearance(page, 'light');
+            await login(page);
+            await seedDefinitions(page);
+            try {
+                for (const appearance of ['light', 'dark'] as const) {
+                    await setAppearance(page, appearance);
+                    for (const [i, d] of SEED_DEFS.entries()) {
+                        await page.evaluate((x) => (window as any).$supabase?.from('lock').delete().eq('id', x), d.id);
+                        await page.goto(`/process-hierarchy?id=${d.id}`, { waitUntil: 'load' });
+                        await page.locator('[class*="playwright-lane-"]').first().waitFor({ timeout: 60_000 });
+                        await page.waitForTimeout(3000);
+                        const m = await measure(page);
+                        expect(m.labels, `${d.name} 레인 이름을 못 찾음`).toBeGreaterThan(2);
+                        await note(page, `프로세스 체계 설계 · ${vp.width} · ${appearance} · ${d.name}`, m);
+                        await page.screenshot({ path: join(SHOT, PHASE, `hier-${vp.width}-${appearance}-${i + 1}.png`) });
+                        for (const h of m.hits) hits.push(`${appearance}/${d.id}: ${h.label} ← ${h.overlay}`);
+                    }
+                }
+            } finally {
+                await cleanupDefinitions(
+                    page,
+                    SEED_DEFS.map((d) => d.id)
+                );
+            }
+            console.log(`[가린 이름 · 체계 설계] ${vp.width}: ${hits.length}곳 ${hits.join(' | ')}`);
+            if (!EXPECT_BROKEN) expect(hits).toEqual([]);
+        });
+    }
+});
