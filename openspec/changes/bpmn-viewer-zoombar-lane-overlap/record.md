@@ -51,6 +51,7 @@
   - 밤 테마에서 완료된 할 일의 오른쪽 폼 칸(읽기 전용)이 밝게 표시되어 글자가 잘 보이지 않는다 — PR #270(dark-readonly-form-contrast)이 수정한다. 이 녹화에 사용한 빌드에는 포함되어 있지 않다.
   - 시험 정의의 분기 조건식 글자(`${ssf_leave_request_task2_form.review_result == 'Approve'}`)가 풀 왼쪽 바깥에 그대로 보인다(정의 데이터 그대로 — 이 change와 무관).
   - 데모에서 고치기 전 두 장면의 끝(그림을 멈춰 둔 1~3초)에 캡션 알약이 반쯤 사라진 채 남는다(녹화 편집의 자르기 지점 — 내용과 무관).
+- 제작 파일 삭제 · 2026-12-19 13:09 · 지운 곳 38곳 · 약 84MB — `pgpt-pro/demo/product/bpmn-viewer-zoombar-lane-overlap-demo-ko/` 통째(녹화 rec/ · 편집 ed/ · frames/ · 나레이션 · out/ · record.mjs · sections.json · cut.json · upload.json), `pgpt-pro/demo/explain/` 의 `diagrams/bpmn-viewer-zoombar-lane-overlap-ko-*.html` 10 · `extra/bpmn-viewer-zoombar-lane-overlap-ko-*.png` 17 · `narration/bpmn-viewer-zoombar-lane-overlap-ko/` · `preview/bpmn-viewer-zoombar-lane-overlap-ko/` · `out/00-bpmn-viewer-zoombar-lane-overlap-ko.*` 4 · `out/segments/bpmn-viewer-zoombar-lane-overlap-ko/` · `scripts/bpmn-viewer-zoombar-lane-overlap-ko.json`, 업로드 기록 · 나레이션 다듬기 · 그림 생성 scratch 폴더와 확인용 /tmp 프레임. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(cf380879)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진은 남겼다.
 
 ## 영상 요청
 
