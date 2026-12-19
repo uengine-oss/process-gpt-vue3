@@ -21,6 +21,8 @@ const TOKENS = {
     surfaceMuted: { channels: '--bg-300', fallback: '#efeeea' },
     // 외곽선
     stroke: { channels: '--text-400', fallback: '#77756f' },
+    // 연결선(시퀀스 플로) · 화살촉 — 밝은 테마는 예전 그대로 검정. 밤 테마는 globalStyle.css 의 --bpmn-flow(테마 글자색)
+    flow: { fallback: '#000000' },
     strokeSoft: { channels: '--text-500', fallback: '#a8a7a2' },
     // 글자
     text: { var: '--cds-text-primary', fallback: '#0b0b0b' },

@@ -1522,14 +1522,15 @@ export default {
     align-items: center;
     border: none;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.6); /* 반투명 백그라운드 0.6 적용 */
+    /* 반투명 백그라운드 — 밝은 테마 흰색 0.6 · 밤 테마 표면 토큰(globalStyle.css --pg-bpmn-bar-bg-soft) */
+    background-color: var(--pg-bpmn-bar-bg-soft);
 }
 .desktop-style {
     display: flex;
     align-items: center;
     border: none;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.6); /* 반투명 백그라운드 0.6 적용 */
+    background-color: var(--pg-bpmn-bar-bg-soft);
 }
 
 /* BPMN 버전 비교를 위한 스타일 */

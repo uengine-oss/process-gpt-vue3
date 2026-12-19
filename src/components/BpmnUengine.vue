@@ -3435,7 +3435,8 @@ export default {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.7);
+    /* 밝은 테마 흰색 반투명 · 밤 테마 표면 토큰 — globalStyle.css --pg-bpmn-bar-bg */
+    background: var(--pg-bpmn-bar-bg);
     padding: 4px 8px;
     border-radius: 4px;
     z-index: 10;
