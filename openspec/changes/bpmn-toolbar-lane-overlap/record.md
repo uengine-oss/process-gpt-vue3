@@ -62,7 +62,7 @@
 
 - 데모(실제 앱 · 대역 없음): https://youtu.be/IBxl09YQ4WU (1:19, 일부 공개, 가로 1920×1080). 같은 앱을 두 벌 띄워 비교했다 — 고치기 전 빌드 http://127.0.0.1:5341(origin/main) · 고친 빌드 http://127.0.0.1:5343(이 가지), 둘 다 `vite build` → `vite preview` · 로컬 Supabase. 시험관리자로 로그인했고, 녹화 스크립트가 저장소의 예시 정의 두 개를 시험 정의 `btlo_purchase_lanes`(「[시험] 구매 요청 — 레인 5」) · `btlo_srms_lanes`(「[시험] 개발 요청 처리 — 레인 6」)로 추가했다가 녹화가 끝난 뒤 삭제했다(남은 정의 0 · 잠금 0). 장면: 고치기 전 1024 폭 읽기 모드에서 「소프트웨어」 · 「기타」가 최소 지도에 가려짐 → 편집 모드(대화 패널 서랍의 ✏️)에서 「고객」이 팔레트에, 「PL」 · 「지주회사」가 최소 지도에 가려짐 → 고친 빌드에서 같은 순서로 확인했을 때 가려진 이름 0곳 → 고친 빌드 1440 폭 밤 테마의 읽기 · 편집 모드에서도 0곳. 녹화 스크립트가 장면마다 시험의 `measure`와 같은 방법으로 겹침을 측정해(고치기 전 2곳 · 3곳, 고친 뒤 0곳) 빨강 · 초록 상자로 표시하고, 기대와 다르면 멈추도록 했다. 1024 장면은 4:3이라 가로 프레임 가운데에 배치했다. 나레이션은 로컬 Qwen3-TTS(안치윤 복제).
 - 구현 설명: https://youtu.be/ElR4YklM4EQ (2:05, 일부 공개). 문제(실제 정의 화면 12곳 · 18곳) → 원인(맞춤 처리 세 곳 · 화면 좌표) → 수정한 흐름(overlayInsets → fitViewboxWithin → viewbox, 도구 목록과 `data-canvas-overlay`) → 띠 영역을 제외한 공간 → 결정 사항 · 채택하지 않은 안 → 영향받는 화면(BpmnUengine) · 영향받지 않는 화면(BpmnUengineViewer) → 실제 화면(읽기 · 편집 모드, 고치기 전 · 뒤) → 시험 결과 → 아직 다루지 않은 사항 → 검수 시 확인 사항. 나레이션은 로컬 Qwen3-TTS.
-- 원본 폴더: `pgpt-pro/demo/product/bpmn-toolbar-lane-overlap-demo-ko/`(record.mjs · sections.json · cut.json · upload.json), `pgpt-pro/demo/explain/`(slug `bpmn-toolbar-lane-overlap-ko`).
+- 원본 폴더(올린 뒤 지움): `pgpt-pro/demo/product/bpmn-toolbar-lane-overlap-demo-ko/`(record.mjs · sections.json · cut.json · upload.json), `pgpt-pro/demo/explain/`(slug `bpmn-toolbar-lane-overlap-ko`).
 - 장면 사진: `openspec/specs/process-definition-editor-layout/e2e/results/bpmn-toolbar-lane-overlap-demo-ko-frame-01~04.webp`(고치기 전 읽기 모드 · 고치기 전 편집 모드 · 고친 빌드 편집 모드 · 고친 빌드 1440 밤 테마 편집 모드).
 - 녹화 중 확인한 사항(범위 밖):
   - 공용 DB가 바쁠 때 정의 화면이 불러오기 뼈대에서 60초 넘게 멈춘 일이 한 번 있었다.
@@ -70,6 +70,7 @@
   - 녹화 스크립트가 다시 열고 기다리는 방식으로 처리했다.
   - 밤 테마의 팔레트 · 글자 크기 막대가 밝은 회색인 문제는 열린 PR #267에서 수정한다.
   - 두 빌드 모두 콘솔에 이 시험 테넌트의 `palette_task_types` 테이블이 없다는 오류가 발생했다. 이 change와는 무관하다.
+- 제작 파일 삭제 · 2026-12-19 10:53 · 지운 곳 49곳 · 약 74MB — `pgpt-pro/demo/product/bpmn-toolbar-lane-overlap-demo-ko/` 통째(녹화 rec/ · 편집 ed/ · frames/ · 나레이션 · out/ · record.mjs · sections.json · cut.json · upload.json), `pgpt-pro/demo/explain/` 의 `diagrams/bpmn-toolbar-lane-overlap-ko-*.html` 11 · `extra/bpmn-toolbar-lane-overlap-ko-*.png` 17 · `narration/bpmn-toolbar-lane-overlap-ko/` · `preview/bpmn-toolbar-lane-overlap-ko/` · `out/00-bpmn-toolbar-lane-overlap-ko.*` 4 · `out/segments/bpmn-toolbar-lane-overlap-ko/` · `scripts/bpmn-toolbar-lane-overlap-ko.json`, 업로드 기록 · 초안 scratch 폴더와 확인용 /tmp 프레임. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고 링크를 push(5acf4187)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진은 남겼다.
 
 ## 영상 요청
 
