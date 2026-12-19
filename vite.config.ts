@@ -5,6 +5,7 @@ import vuetify from 'vite-plugin-vuetify';
 import dotenv from 'dotenv';
 import path from 'path';
 import { buildAgentProxies } from './src/services/agentProxyRules.js';
+import { buildGatewayProxies } from './src/services/gatewayProxyRules.js';
 dotenv.config();
 const env = loadEnv('development', process.cwd(), '');
 
@@ -269,67 +270,13 @@ export default defineConfig({
                 target: 'http://127.0.0.1:6789',
                 changeOrigin: true
             },
-            '/definition': {
-                target: uengineGatewayTarget,
-                changeOrigin: true,
-                // '/definition' prefix 가 SPA 라우트 '/definitions/:id', '/definition-map' 까지 잡아
-                // 브라우저 직접 진입 시 Spring 게이트웨이로 가 Whitelabel 500 이 나던 문제 수정:
-                // HTML 네비게이션(text/html)은 프록시하지 않고 SPA(index.html)가 처리하게 우회한다.
-                // (XHR/API 호출은 Accept 가 application/json·*/* 이라 그대로 게이트웨이로 간다.)
-                bypass: (req) => {
-                    const accept = req.headers && req.headers.accept ? String(req.headers.accept) : '';
-                    if (req.method === 'GET' && accept.includes('text/html')) return '/index.html';
-                    return undefined;
-                }
-            },
-            '/version': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/versions': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/instance': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/instances': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/work-item': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/worklist': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/dry-run': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/start-and-complete': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/validate': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/test': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/download': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            },
-            '/business-rules': {
-                target: uengineGatewayTarget,
-                changeOrigin: true
-            }
+            // uEngine 게이트웨이 API(/definition · /version(s) · /instance(s) · /work-item · /worklist · /dry-run ·
+            // /start-and-complete · /validate · /test · /download · /business-rules).
+            // 키를 경로 조각 전체로 맞춘다(`^/instance(?:[/?]|$)`) — 글자 머리 맞춤이면 화면 주소 /instancelist ·
+            // /instance-viewer · /version-comparison · /definition-map 까지 게이트웨이로 가, vite preview 에서
+            // 새로 고침이 500 이었다(preview 는 이 server.proxy 를 물려받지만 위 spaFallbackPlugin 은 거치지 않는다).
+            // 규칙 · 까닭 · 단위 시험은 src/services/gatewayProxyRules.js 에 있다.
+            ...buildGatewayProxies(uengineGatewayTarget)
         }
     },
     build: {
