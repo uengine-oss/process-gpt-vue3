@@ -53,6 +53,7 @@ import { useDefaultSetting } from '@/stores/defaultSetting';
 import { runValidation } from '@/utils/bpmnValidationRules';
 import { businessRuleToDmnXml, dmnXmlToBusinessRule } from '@/utils/businessRuleDmn';
 import { convertXMLToJSON as convertXMLToJSONShared } from '@/utils/bpmnXmlToDefinition';
+import { preserveBranchConditions } from '@/utils/branchConditions';
 import { applySelectedChanges } from '@/utils/bpmnSelectiveMerge';
 import { getTenantId, setCachedJwtTenantId } from '@/utils/tenant';
 import { EventBus } from '@/utils/eventBus';
@@ -8091,6 +8092,8 @@ class ProcessGPTBackend implements Backend {
                 }
             }
             const definition = await convertXMLToJSONShared(newSnapshot, defId);
+            // XML 에 실리지 않은 분기 조건(게이트웨이 판단 근거 · 연결선 조건)은 이전 버전 정의에서 채운다 — 편집기 저장과 같은 규칙.
+            preserveBranchConditions(definition, process.definition);
 
             let parentVersion: string = process.version || version;
             if (parentVersion.includes('-')) {

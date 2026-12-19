@@ -495,20 +495,25 @@ export async function convertXMLToJSON(xmlString, processDefinitionId) {
                 description: (gateway.name || 'Gateway') + ' description',
                 process: gateway.process,
                 role: resolveRole(gateway.id, lanesForRole, parentLanes),
-                condition: window.$mode == 'ProcessGPT' ? gateway.condition || '' : propsJson?.condition || '',
+                // ProcessGPT 모드도 확장 속성(uengine:properties json)에 실린 조건을 읽는다 — 편집기 저장 뒤 XML 에는 그쪽에만 있다.
+                condition:
+                    window.$mode == 'ProcessGPT' ? gateway.condition || propsJson?.condition || '' : propsJson?.condition || '',
                 // 게이트웨이 참조정보(분기 판단용 폼/필드 키): ["form_id.field_id", ...]
                 conditionData: Array.isArray(propsJson?.conditionData) ? propsJson.conditionData : [],
-                properties: gateway['bpmn:extensionElements']?.['uengine:properties']?.['uengine:json'] || '{}'
+                // 확장 속성은 자식 요소(<uengine:json>)와 속성(json="…", bpmn-js 저장 꼴) 둘 다 읽는다
+                properties: serializePropsJson(gateway, propsJson)
             };
         };
 
         const buildSequence = (flow) => {
+            // 조건은 확장 속성(uengine:properties 의 json)에 담긴다 — BPMNXmlGenerator 는 <uengine:json> 자식으로,
+            // 편집기(bpmn-js)는 json="…" 속성으로 쓴다. 예전 ProcessGPT 모드는 flow.condition 만 보아 편집기 저장 때 조건을 잃었다.
+            const propsJson = getPropsJson(flow) || {};
             let condition = '';
             if (window.$mode == 'ProcessGPT') {
-                condition = flow.condition || '';
+                condition = flow.condition || propsJson?.condition || '';
             } else {
-                const fjStr = flow['bpmn:extensionElements']?.['uengine:properties']?.['uengine:json'];
-                condition = (fjStr ? safeJson(fjStr, {})?.condition : '') || flow.condition || '';
+                condition = propsJson?.condition || flow.condition || '';
             }
             return {
                 id: flow.id,
@@ -516,7 +521,7 @@ export async function convertXMLToJSON(xmlString, processDefinitionId) {
                 source: flow.sourceRef || flow.source,
                 target: flow.targetRef || flow.target,
                 condition,
-                properties: flow['bpmn:extensionElements']?.['uengine:properties']?.['uengine:json'] || '{}'
+                properties: serializePropsJson(flow, propsJson)
             };
         };
 

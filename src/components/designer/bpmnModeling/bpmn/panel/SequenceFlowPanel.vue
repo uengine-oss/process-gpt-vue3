@@ -168,6 +168,8 @@ export default {
                 condition: []
             },
             copyUengineProperties: this.uengineProperties,
+            // 패널을 열 때 조건이 있었는가 — 사용자가 그 조건을 지웠는지 가리는 데 쓴다(keep-gateway-conditions-on-save)
+            hadConditionOnOpen: typeof this.uengineProperties?.condition === 'string' && this.uengineProperties.condition.trim() !== '',
             isRuleGenerating: false,
             generationDialog: false,
 
@@ -482,10 +484,18 @@ export default {
         },
         beforeSave() {
             var expression = this.copyUengineProperties.condition;
-            if (
-                (this.mode == 'ProcessGPT' && expression == '') ||
-                (this.mode != 'ProcessGPT' && expression.key == '' && expression.value == '' && expression.condition == '')
-            ) {
+            if (this.mode == 'ProcessGPT' && expression == '') {
+                // 있던 조건을 사용자가 지웠으면 빈 조건을 남긴다 — 저장 때 이전 정의의 조건으로 되살리지 않게 하는 표식.
+                // 처음부터 없던 조건은 예전처럼 키를 지운다.
+                if (this.hadConditionOnOpen) {
+                    this.copyUengineProperties.condition = '';
+                } else {
+                    delete this.copyUengineProperties.condition;
+                }
+                this.$emit('update:uengineProperties', this.copyUengineProperties);
+                return;
+            }
+            if (this.mode != 'ProcessGPT' && expression.key == '' && expression.value == '' && expression.condition == '') {
                 delete this.copyUengineProperties.condition;
                 this.$emit('update:uengineProperties', this.copyUengineProperties);
                 return;
