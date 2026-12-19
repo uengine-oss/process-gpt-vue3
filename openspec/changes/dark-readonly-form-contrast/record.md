@@ -58,6 +58,10 @@
 - 녹화 중 확인한 사항(이 change 범위 밖): 할 일 화면의 「프로세스」 그림에 있는 확대 막대가 밤 테마에서 밝은 회색으로 표시되며 세로 레인 이름을 가린다(「확인할 것」 첫 줄과 같음). 시험 테넌트 정의(`ssf_leave_request`)의 첫 단계 그림 이름이 「휴가 신청서 작성(after)」로 표시되는데, 다른 시험이 남긴 정의 데이터이므로 확인만 하고 수정하지 않았다.
 - 제작 파일 삭제 · 2026-12-19 09:50 · 지운 곳 32곳 · 약 88MB — `pgpt-pro/demo/product/dark-readonly-form-contrast-demo-ko/` 폴더 전체(녹화 rec/ · 편집 ed/ · frames/ · 나레이션 · out/ · record.mjs · sections.json · cut.json · upload.json), `pgpt-pro/demo/explain/` 의 `diagrams/dark-readonly-form-contrast-ko-*.html` 8 · `extra/dark-readonly-form-contrast-ko-*.png` 12 · `narration/dark-readonly-form-contrast-ko/` · `preview/dark-readonly-form-contrast-ko/` · `out/00-dark-readonly-form-contrast-ko.*` 4 · `out/segments/dark-readonly-form-contrast-ko/` · `scripts/dark-readonly-form-contrast-ko.json`, 녹화 · 업로드용 scratch 2곳과 프레임 확인용 임시 폴더 1곳. 두 링크 모두 oEmbed 200 · 일부 공개 · 구독자 알림 끔을 확인하고, 링크를 push(3cd82b9f)한 뒤 지웠다. git 이 추적하는 시험 사진 · 장면 사진은 남겼다.
 
+## PR
+
+- https://github.com/uengine-oss/process-gpt-vue3/pull/270 (2026-12-19 · 초안 아님 · base main)
+
 ## 영상 요청
 
 - 영상 · 2026-12-19 01:25 · 못 만듦 · 실제 화면 데모에 로그인이 필요한데 시험 테넌트 oqtfix 시험관리자 계정 파일 경로를 받지 못함(로컬 DB 계정 직접 생성은 권한 검사기가 막음) — 계정을 받으면 실제 화면 시험과 영상 두 편을 이어서 만든다
