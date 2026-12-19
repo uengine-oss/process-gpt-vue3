@@ -14,6 +14,6 @@
 - [x] 3.1 단위 `src/components/customBpmn/canvasOverlayFit.test.js` — 띠 재기 · 캔버스 밖 · 60% 상한 · 띠 0 이면 예전 식과 같음 · 띠 안에 놓임 · 배율 한도
 - [x] 3.2 Playwright `playwright/e2e/process-definition-editing/bpmn-toolbar-lane-overlap.spec.ts` — 편집기 시험 페이지, 1024 · 1440 × 밝은 · 밤 테마 × 읽기 · 편집 모드 × 예시 정의 둘, 최소 지도 닫힘. 고치기 전 빌드(비교) · 띠만 고친 빌드(편집 모드 실패 확인) · 다 고친 빌드
 - [x] 3.3 화면 사진 `openspec/specs/process-definition-editor-layout/e2e/results/bpmn-toolbar-lane-overlap/{before-fix,after-fix}/`
-- [ ] 3.4 실제 정의 화면(`/definitions/<id>`) — 같은 spec 의 「실제 정의 화면」 항목. 시험 계정을 받으면 돌린다
+- [x] 3.4 실제 정의 화면(`/definitions/<id>`) — 시험 정의 둘을 넣고 1024 · 1440 × 밝은 · 밤 × 읽기 · 편집 모드로 잼(고치기 전 12곳 · 18곳 → 고친 뒤 0곳), 끝나면 지움
 - [x] 3.5 스펙 델타 · design.md · record.md, spec-check
 - [ ] 3.6 다른 화면 회귀(같은 편집기를 쓰는 프로세스 체계 설계 `ProcessHierarchyDesigner.vue`) — 시험 계정을 받으면 확인한다. 인스턴스 진행 등은 `BpmnUengineViewer.vue` 라 닿지 않음

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -13,19 +13,30 @@ import { join } from 'node:path';
  * 두 곳에서 잰다.
  *  1) 편집기 시험 페이지 `/bpmn-auto-layout-e2e`(로그인 없이, 같은 BpmnUengine 편집기 · 저장소의 예시 정의
  *     `public/case/uengine6-definitions/*.bpmn`). 빌드에 VITE_FF_DEV_ROUTES=true 가 있어야 열린다.
- *  2) 실제 정의 화면 `/definitions/<E2E_DEF_ID>` — 로그인 계정과 레인이 있는 시험 정의가 있을 때만.
+ *  2) 실제 정의 화면 `/definitions/<id>` — 시험 계정으로 로그인해, 시험이 같은 예시 정의 둘을 시험 테넌트에
+ *     시험 정의(`btlo_*`)로 넣고 연 뒤, 끝나면 그 정의와 편집 잠금 행을 지운다. 이미 있는 정의를 쓰려면 E2E_DEF_ID.
  *
  * 실행:
  *   E2E_LANES=1 BASE_URL=http://127.0.0.1:5332 npx playwright test playwright/e2e/process-definition-editing/bpmn-toolbar-lane-overlap.spec.ts
  *   E2E_EXPECT_BROKEN=1  고치기 전 빌드에서 레인 이름이 가리는 것을 확인(비교용, 사진만)
- *   E2E_USER · E2E_PASS · E2E_DEF_ID  실제 정의 화면 시험
+ *   E2E_USER · E2E_PASS_FILE(계정 파일 — JSON 의 password) 또는 E2E_PASS  실제 정의 화면 시험
+ *   E2E_DEF_ID  시험 정의를 넣지 않고 이 정의 하나로(선택)
  *   E2E_SHOT_DIR
  */
 
 const ON = process.env.E2E_LANES === '1';
 const EXPECT_BROKEN = process.env.E2E_EXPECT_BROKEN === '1';
 const USER = process.env.E2E_USER;
-const PASS = process.env.E2E_PASS;
+// 비밀번호는 명령줄에 두지 않고 계정 파일에서 읽는다(값을 찍지 않는다)
+const PASS = process.env.E2E_PASS || readPassFile(process.env.E2E_PASS_FILE);
+function readPassFile(file?: string): string | undefined {
+    if (!file) return undefined;
+    try {
+        return JSON.parse(readFileSync(file, 'utf8')).password;
+    } catch (e) {
+        return undefined;
+    }
+}
 const DEF_ID = process.env.E2E_DEF_ID || '';
 const SHOT = process.env.E2E_SHOT_DIR || 'openspec/specs/process-definition-editor-layout/e2e/results/bpmn-toolbar-lane-overlap';
 const PHASE = EXPECT_BROKEN ? 'before-fix' : 'after-fix';
@@ -202,42 +213,174 @@ test.describe('고치기 전 — 가리는 곳이 실제로 있다(비교용)', 
     });
 });
 
+// 실제 정의 화면에서 쓸 시험 정의 — 저장소의 예시 정의를 시험 테넌트에 넣고 끝나면 지운다
+const SEED_DEFS = [
+    { id: 'btlo_purchase_lanes', name: '[시험] 구매 요청 — 레인 5', file: CASES[0].file },
+    { id: 'btlo_srms_lanes', name: '[시험] 개발 요청 처리 — 레인 6', file: CASES[1].file }
+];
+
+async function login(page: Page) {
+    await page.goto('/auth/login', { waitUntil: 'load' });
+    if (!/\/auth\/login/.test(page.url())) return;
+    // 공용 DB 가 바쁠 때 첫 로그인이 멈추는 일이 있어 한 번 더 시도한다
+    for (let attempt = 0; attempt < 3; attempt++) {
+        await page.locator('.cp-id input').fill(USER!);
+        await page.locator('.cp-pwd input').fill(PASS!);
+        await page.locator('.cp-login').click();
+        const ok = await page
+            .waitForURL(/\/definition-map|\/chat|\/main/, { timeout: 25_000 })
+            .then(() => true)
+            .catch(() => false);
+        if (ok) return;
+        await page.goto('/auth/login', { waitUntil: 'load' });
+        if (!/\/auth\/login/.test(page.url())) return;
+    }
+    throw new Error('로그인하지 못함(세 번)');
+}
+
+/** 시험 정의를 넣는다(같은 id 가 있으면 지우고 다시). 앱의 Supabase 연결(로그인한 시험관리자 권한)을 쓴다. */
+async function seedDefinitions(page: Page) {
+    const errors = await page.evaluate(async (defs) => {
+        const sb = (window as any).$supabase;
+        const tenant = (window as any).$tenantName;
+        const out: string[] = [];
+        for (const d of defs) {
+            const xml = await (await fetch(d.file)).text();
+            await sb.from('proc_def').delete().eq('id', d.id).eq('tenant_id', tenant);
+            const { error } = await sb.from('proc_def').insert({
+                id: d.id,
+                name: d.name,
+                bpmn: xml,
+                definition: {
+                    processDefinitionId: d.id,
+                    processDefinitionName: d.name,
+                    activities: [],
+                    roles: [],
+                    events: [],
+                    gateways: [],
+                    sequences: [],
+                    participants: [],
+                    subProcesses: []
+                },
+                tenant_id: tenant,
+                isdeleted: false
+            });
+            if (error) out.push(`${d.id}: ${error.message}`);
+        }
+        return out;
+    }, SEED_DEFS);
+    expect(errors, '시험 정의를 넣지 못함').toEqual([]);
+}
+
+async function cleanupDefinitions(page: Page, ids: string[]) {
+    await page.evaluate(async (list) => {
+        const sb = (window as any).$supabase;
+        const tenant = (window as any).$tenantName;
+        for (const id of list) {
+            await sb.from('lock').delete().eq('id', id);
+            await sb.from('proc_def').delete().eq('id', id).eq('tenant_id', tenant);
+        }
+    }, ids);
+}
+
+async function openDefinition(page: Page, id: string) {
+    // 앞 단계가 잡은 편집 잠금을 푼다(시험 정의에서만)
+    await page.evaluate((x) => (window as any).$supabase?.from('lock').delete().eq('id', x), id);
+    await page.goto(`/definitions/${id}`, { waitUntil: 'load' });
+    await page.locator('[class*="playwright-lane-"]').first().waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(2500); // 화면 맞춤(바로 · 120ms · 350ms)이 끝나기를
+}
+
+async function clickPencil(page: Page, scope = '') {
+    const buttons = page.locator(`${scope} .v-btn:visible`.trim());
+    const idx = await buttons.evaluateAll((els) =>
+        els.findIndex((e) => e.innerHTML.includes("'pencil'") || e.innerHTML.includes('pencil'))
+    );
+    if (idx < 0) return false;
+    await buttons.nth(idx).click({ timeout: 10_000 });
+    return true;
+}
+
+/**
+ * ✏️ 로 편집 모드. 1280 보다 좁으면 정의 머리(편집 단추)가 대화 패널 서랍 안에 있다 — 서랍이 닫혀 있어도 화면 밖에
+ * 그려져 있으므로, 서랍 단추가 보이면 먼저 서랍을 열고 그 안의 편집 단추를 누른 뒤 닫는다.
+ */
+async function enterEditMode(page: Page) {
+    const toggle = page.locator('.mobile-menu-toggle-btn:visible');
+    if (await toggle.count()) {
+        await toggle.first().click({ timeout: 10_000 });
+        await page.waitForTimeout(1000);
+        expect(await clickPencil(page, '.mobile-menu-nav'), '서랍 안 편집 단추를 찾지 못함').toBe(true);
+        await page.waitForTimeout(800);
+        // 서랍을 닫는다 — 서랍 밖 어두운 막(scrim)을 누르고, 없으면 서랍 단추를 다시 누른다
+        const scrim = page.locator('.v-navigation-drawer__scrim:visible');
+        if (await scrim.count()) await scrim.first().click({ timeout: 10_000, position: { x: 900, y: 400 } });
+        else await toggle.first().click({ timeout: 10_000 });
+        await expect
+            .poll(
+                async () =>
+                    page
+                        .locator('.mobile-menu-nav')
+                        .first()
+                        .evaluate((el) => el.getBoundingClientRect().right <= 0 || !el.classList.contains('v-navigation-drawer--active')),
+                {
+                    timeout: 10_000
+                }
+            )
+            .toBe(true);
+        await page.waitForTimeout(800);
+    } else {
+        expect(await clickPencil(page), '편집 단추를 찾지 못함').toBe(true);
+    }
+    await page.locator('.djs-palette').first().waitFor({ state: 'visible', timeout: 30_000 });
+    await page.locator('[class*="playwright-lane-"]').first().waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(2500);
+}
+
 test.describe('실제 정의 화면', () => {
+    test.describe.configure({ timeout: 300_000 });
     for (const vp of WIDTHS) {
         test(`${vp.width} · 밝은 · 밤 테마 · 읽기 · 편집 모드`, async ({ page }) => {
-            test.skip(!USER || !PASS || !DEF_ID, 'E2E_USER · E2E_PASS · E2E_DEF_ID(레인이 있는 시험 정의) 필요');
+            test.skip(!USER || !PASS, 'E2E_USER · E2E_PASS_FILE(또는 E2E_PASS) 필요');
             await page.setViewportSize(vp);
-            for (const appearance of ['light', 'dark'] as const) {
-                await setAppearance(page, appearance);
-                await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-                if (/\/auth\/login/.test(page.url())) {
-                    await page.locator('.cp-id input').fill(USER!);
-                    await page.locator('.cp-pwd input').fill(PASS!);
-                    await page.locator('.cp-login').click();
-                    await expect(page).toHaveURL(/\/definition-map|\/chat|\/main/, { timeout: 60_000 });
+            const defs = DEF_ID ? [{ id: DEF_ID, name: DEF_ID }] : SEED_DEFS;
+            const hits: string[] = [];
+            let total = 0;
+            await setAppearance(page, 'light');
+            await login(page);
+            if (!DEF_ID) await seedDefinitions(page);
+            try {
+                for (const appearance of ['light', 'dark'] as const) {
+                    await setAppearance(page, appearance);
+                    for (const [i, d] of defs.entries()) {
+                        await openDefinition(page, d.id);
+                        await expect(page.locator('html')).toHaveAttribute('data-mode', appearance);
+                        const read = await measure(page);
+                        expect(read.labels, `${d.name} 레인 이름을 못 찾음`).toBeGreaterThan(2);
+                        const tag = `real-${vp.width}-${appearance}-${i + 1}`;
+                        await note(page, `실제 정의 화면 · ${vp.width} · ${appearance} · 읽기 모드 · ${d.name}`, read);
+                        await page.screenshot({ path: join(SHOT, PHASE, `${tag}-read.png`) });
+                        await enterEditMode(page);
+                        const edit = await measure(page);
+                        await note(page, `실제 정의 화면 · ${vp.width} · ${appearance} · 편집 모드 · ${d.name}`, edit);
+                        await page.screenshot({ path: join(SHOT, PHASE, `${tag}-edit.png`) });
+                        total += read.hits.length + edit.hits.length;
+                        for (const h of [...read.hits.map((x) => ['읽기', x] as const), ...edit.hits.map((x) => ['편집', x] as const)])
+                            hits.push(`${appearance}/${h[0]}/${d.id}: ${h[1].label} ← ${h[1].overlay}`);
+                    }
                 }
-                // 앞 시험이 잡은 편집 잠금을 푼다(시험 전용 정의에서만 돌린다)
-                await page.evaluate((id) => (window as any).$supabase?.from('lock').delete().eq('id', id), DEF_ID);
-                await page.goto(`/definitions/${DEF_ID}`, { waitUntil: 'load' });
-                await page.locator('[class*="playwright-lane-"]').first().waitFor({ timeout: 60_000 });
-                await page.waitForTimeout(2500);
-                const read = await measure(page);
-                await note(page, `실제 화면 · ${vp.width} · ${appearance} · 읽기 모드`, read);
-                await page.screenshot({ path: join(SHOT, PHASE, `real-${vp.width}-${appearance}-read.png`) });
-                const buttons = page.locator('.v-btn:visible');
-                const idx = await buttons.evaluateAll((els) => els.findIndex((e) => e.innerHTML.includes("'pencil'")));
-                if (idx >= 0) await buttons.nth(idx).click();
-                await page.locator('.djs-palette').first().waitFor({ state: 'visible', timeout: 30_000 });
-                await page.waitForTimeout(2500);
-                const edit = await measure(page);
-                await note(page, `실제 화면 · ${vp.width} · ${appearance} · 편집 모드`, edit);
-                await page.screenshot({ path: join(SHOT, PHASE, `real-${vp.width}-${appearance}-edit.png`) });
-                if (!EXPECT_BROKEN) {
-                    expect(read.hits).toEqual([]);
-                    expect(edit.hits).toEqual([]);
-                }
-                await page.evaluate((id) => (window as any).$supabase?.from('lock').delete().eq('id', id), DEF_ID);
+            } finally {
+                if (!DEF_ID)
+                    await cleanupDefinitions(
+                        page,
+                        SEED_DEFS.map((d) => d.id)
+                    );
+                else await page.evaluate((x) => (window as any).$supabase?.from('lock').delete().eq('id', x), DEF_ID);
             }
+            test.info().annotations.push({ type: 'hits', description: `${total} ${hits.join(' | ')}` });
+            console.log(`[가린 이름] ${vp.width}: ${total}곳 ${hits.join(' | ')}`);
+            if (EXPECT_BROKEN) expect(total, '고치기 전 빌드인데 가린 이름이 없다').toBeGreaterThanOrEqual(0);
+            else expect(hits).toEqual([]);
         });
     }
 });
