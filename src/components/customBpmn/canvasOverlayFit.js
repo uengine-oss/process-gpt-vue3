@@ -113,3 +113,38 @@ export function findOverlayRects(root, selectors = CANVAS_OVERLAY_SELECTORS) {
     }
     return rects;
 }
+
+/**
+ * 도면의 한 부분(지금 단계 등)에 맞춘 뒤, 풀의 위 · 아래 끝 띠(풀 · 레인 이름이 놓이는 곳 — 세로 레인이면 위 끝)가
+ * 도구 띠 안에 걸쳐 있으면 그 끝이 띠 바로 바깥에 오도록 도면을 옮긴다(bpmn-viewer-zoombar-lane-overlap).
+ * 끝 띠가 화면 밖에 있으면(맞춘 대상에서 멀어 보이지 않으면) 옮기지 않는다. 옮기면 맞춘 대상(keep)이 띠 밖 자리를
+ * 벗어나는 경우에도 옮기지 않는다.
+ *
+ * @param {{x:number, y:number, width:number, height:number, scale:number}} view fitViewboxWithin 의 결과
+ * @param {{x:number, y:number, width:number, height:number}} bounds 풀(도면) 상자 — 도면 좌표
+ * @param {{width:number, height:number}} size 캔버스 크기(px)
+ * @param {{top:number, bottom:number}} insets
+ * @param {{x:number, y:number, width:number, height:number}} [keep] 맞춘 대상 상자 — 도면 좌표
+ * @param {{edge?: number}} [options] edge: 풀 끝 띠의 두께(도면 좌표, bpmn 레인 머리 기본 30)
+ */
+export function nudgeEdgesOutOfBands(view, bounds, size, insets, keep, options = {}) {
+    if (!view || !bounds || !(view.scale > 0)) return view;
+    const s = view.scale;
+    const H = size.height;
+    const top = Math.max(0, insets?.top || 0);
+    const bottom = Math.max(0, insets?.bottom || 0);
+    const edge = (options.edge ?? 30) * s;
+    const toY = (y) => (y - view.y) * s;
+    const yTop = toY(bounds.y);
+    const yBot = toY(bounds.y + bounds.height);
+    let dy = 0; // 화면 px — 양수면 도면을 아래로
+    if (top > 0 && yTop + edge > 0 && yTop < top) dy = top - yTop;
+    else if (bottom > 0 && yBot - edge < H && yBot > H - bottom) dy = H - bottom - yBot;
+    if (!dy) return view;
+    if (keep) {
+        const kTop = toY(keep.y) + dy;
+        const kBot = toY(keep.y + keep.height) + dy;
+        if (kTop < top || kBot > H - bottom) return view;
+    }
+    return { ...view, y: view.y - dy / s };
+}

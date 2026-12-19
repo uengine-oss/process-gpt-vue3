@@ -77,3 +77,48 @@ test('도구 목록에 팔레트 · 최소 지도 · 확대 막대 · 글자 크
         assert.ok(CANVAS_OVERLAY_SELECTORS.includes(sel), sel);
     }
 });
+
+test('지금 단계에 맞춘 뒤 풀 위 끝이 위 띠에 걸치면 띠 바로 아래로 옮긴다', async () => {
+    const { nudgeEdgesOutOfBands } = await import('./canvasOverlayFit.js');
+    const size = { width: 445, height: 600 };
+    const insets = { top: 56, bottom: 0 };
+    const pool = { x: 0, y: 0, width: 400, height: 900 };
+    const task = { x: 150, y: 250, width: 100, height: 80 };
+    // 지금 단계에 맞춘 화면: 풀 위 끝이 화면 20px(위 띠 56px 안)에 있다
+    const view = { x: -20, y: -20, width: 445, height: 600, scale: 1 };
+    const moved = nudgeEdgesOutOfBands(view, pool, size, insets, task);
+    assert.equal((pool.y - moved.y) * moved.scale, 56, '풀 위 끝이 띠 바로 아래');
+    assert.equal(moved.x, view.x);
+});
+
+test('풀 위 끝이 화면 밖이거나 띠 밖이면 옮기지 않는다', async () => {
+    const { nudgeEdgesOutOfBands } = await import('./canvasOverlayFit.js');
+    const size = { width: 445, height: 600 };
+    const insets = { top: 56, bottom: 0 };
+    const pool = { x: 0, y: 0, width: 400, height: 900 };
+    const offscreen = { x: 0, y: 200, width: 445, height: 600, scale: 1 }; // 위 끝이 -200px
+    assert.equal(nudgeEdgesOutOfBands(offscreen, pool, size, insets), offscreen);
+    const clear = { x: 0, y: -80, width: 445, height: 600, scale: 1 }; // 위 끝이 80px(띠 밖)
+    assert.equal(nudgeEdgesOutOfBands(clear, pool, size, insets), clear);
+    assert.equal(nudgeEdgesOutOfBands(clear, pool, size, { top: 0, bottom: 0 }), clear);
+});
+
+test('옮기면 맞춘 대상이 띠 밖 자리를 벗어나면 옮기지 않는다', async () => {
+    const { nudgeEdgesOutOfBands } = await import('./canvasOverlayFit.js');
+    const size = { width: 445, height: 300 };
+    const insets = { top: 56, bottom: 0 };
+    const pool = { x: 0, y: 0, width: 400, height: 900 };
+    const view = { x: 0, y: -20, width: 445, height: 300, scale: 1 }; // 위 끝 20px
+    const tallTask = { x: 0, y: 30, width: 100, height: 240 }; // 옮기면 아래 끝이 306px > 300
+    assert.equal(nudgeEdgesOutOfBands(view, pool, size, insets, tallTask), view);
+});
+
+test('풀 아래 끝이 아래 띠(최소 지도)에 걸치면 띠 바로 위로 옮긴다', async () => {
+    const { nudgeEdgesOutOfBands } = await import('./canvasOverlayFit.js');
+    const size = { width: 900, height: 600 };
+    const insets = { top: 0, bottom: 220 };
+    const pool = { x: 0, y: 0, width: 800, height: 500 };
+    const view = { x: 0, y: -50, width: 900, height: 600, scale: 1 }; // 아래 끝 550px(띠 380~600 안)
+    const moved = nudgeEdgesOutOfBands(view, pool, size, insets, { x: 100, y: 200, width: 80, height: 60 });
+    assert.equal((pool.y + pool.height - moved.y) * moved.scale, 380);
+});

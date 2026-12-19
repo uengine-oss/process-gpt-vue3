@@ -146,6 +146,7 @@ import ZoomScroll from './customZoomScroll';
 import MoveCanvas from './customMoveCanvas';
 // import MoveCanvas from 'diagram-js/lib/navigation/movecanvas';
 import customBpmnModule from './customBpmn';
+import { PARENT_CANVAS_OVERLAY_SELECTOR, findOverlayRects, fitViewboxWithin, nudgeEdgesOutOfBands, overlayInsets } from './customBpmn/canvasOverlayFit';
 import customSequenceFlowFinalModule from '@/components/autoLayout/custom-sequence-flow-final-module';
 import paletteProvider from './customPalette/PaletteProvider';
 import phaseModdle from '@/assets/bpmn/phase-moddle.json';
@@ -587,21 +588,10 @@ export default {
                 // Pool을 화면 중앙에 정렬
                 let contentBBox;
                 if (allPools.length > 0) {
-                    // Pool이 있으면 모든 Pool의 통합 bbox 계산
-                    let minX = Infinity,
-                        minY = Infinity,
-                        maxX = -Infinity,
-                        maxY = -Infinity;
-                    allPools.forEach((pool) => {
-                        const bbox = canvas.getAbsoluteBBox(pool);
-                        if (bbox) {
-                            minX = Math.min(minX, bbox.x);
-                            minY = Math.min(minY, bbox.y);
-                            maxX = Math.max(maxX, bbox.x + bbox.width);
-                            maxY = Math.max(maxY, bbox.y + bbox.height);
-                        }
-                    });
-                    contentBBox = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+                    // Pool이 있으면 모든 Pool의 통합 bbox — 도면 좌표(getDiagramContentBounds).
+                    // 예전에는 getAbsoluteBBox(지금 확대율이 곱해진 화면 좌표)로 잡아, 먼저 줄여 둔 화면에서는 상자가 작게 잡혀
+                    // 1배율로 크게 맞춰졌다(bpmn-viewer-zoombar-lane-overlap — 편집기 bpmn-toolbar-lane-overlap 과 같은 고침).
+                    contentBBox = self.getDiagramContentBounds();
                 } else {
                     // Pool이 없으면 전체 요소의 bbox 사용
                     canvas.zoom('fit-viewport');
@@ -609,28 +599,15 @@ export default {
                 }
 
                 if (contentBBox && contentBBox.width > 0 && contentBBox.height > 0) {
-                    // padding 추가
-                    const padding = 50;
-                    const contentWidth = contentBBox.width + padding * 2;
-                    const contentHeight = contentBBox.height + padding * 2;
-
-                    // 컨테이너 비율에 맞춰 zoom 계산
-                    const scaleX = containerWidth / contentWidth;
-                    const scaleY = containerHeight / contentHeight;
-                    const scale = Math.min(scaleX, scaleY, 1); // 최대 1배율
-
-                    // 중앙 정렬을 위한 viewbox 계산
-                    const viewboxWidth = containerWidth / scale;
-                    const viewboxHeight = containerHeight / scale;
-                    const centerX = contentBBox.x + contentBBox.width / 2;
-                    const centerY = contentBBox.y + contentBBox.height / 2;
-
-                    canvas.viewbox({
-                        x: centerX - viewboxWidth / 2,
-                        y: centerY - viewboxHeight / 2,
-                        width: viewboxWidth,
-                        height: viewboxHeight
-                    });
+                    // padding 50 · 최대 1배율로 가운데 맞춤 — 캔버스 위 도구(확대 막대 등)의 위 · 아래 띠를 피해 놓는다
+                    // (레인 이름이 확대 막대에 가리지 않게)
+                    const view = fitViewboxWithin(
+                        contentBBox,
+                        { width: containerWidth, height: containerHeight },
+                        self.canvasOverlayInsets(containerRect),
+                        { padding: 50, maxZoom: 1, minZoom: 0 }
+                    );
+                    if (view) canvas.viewbox({ x: view.x, y: view.y, width: view.width, height: view.height });
                 }
 
                 // ✅ 줌 제한 핸들러
@@ -749,30 +726,35 @@ export default {
             const bounds = this.getDiagramContentBounds();
             if (!bounds || bounds.width <= 0 || bounds.height <= 0) return null;
 
-            const padding = options.padding ?? 24;
-            const maxZoom = options.maxZoom ?? 1.5;
-            const minZoom = options.minZoom ?? 0.05;
-            const targetWidth = bounds.width + padding * 2;
-            const targetHeight = bounds.height + padding * 2;
-            const scale = Math.min(maxZoom, Math.max(minZoom, Math.min(containerWidth / targetWidth, containerHeight / targetHeight)));
-            const viewboxWidth = containerWidth / scale;
-            const viewboxHeight = containerHeight / scale;
-            const centerX = bounds.x + bounds.width / 2;
-            const centerY = bounds.y + bounds.height / 2;
-
-            canvas.viewbox({
-                x: centerX - viewboxWidth / 2,
-                y: centerY - viewboxHeight / 2,
-                width: viewboxWidth,
-                height: viewboxHeight
+            // 캔버스 위 도구(확대 막대 등)가 차지하는 위 · 아래 띠를 피해 맞춘다 — 레인 이름이 가리지 않게
+            const view = fitViewboxWithin(bounds, { width: containerWidth, height: containerHeight }, this.canvasOverlayInsets(rect), {
+                padding: options.padding ?? 24,
+                maxZoom: options.maxZoom ?? 1.5,
+                minZoom: options.minZoom ?? 0.05
             });
+            if (!view) return null;
+            const { scale, ...viewbox } = view;
+
+            canvas.viewbox(viewbox);
 
             this.syncCanvasInteractionState();
             return {
                 scale,
-                widthFillRatio: bounds.width / viewboxWidth,
-                heightFillRatio: bounds.height / viewboxHeight
+                widthFillRatio: bounds.width / viewbox.width,
+                heightFillRatio: bounds.height / viewbox.height
             };
+        },
+        /**
+         * 캔버스 위에 떠 있는 도구가 캔버스의 위 · 아래에서 차지하는 띠(px) — 편집기(BpmnUengine)와 같은 규칙.
+         * 확대 막대(.desktop-position · .mobile-position)는 이 컴포넌트 안에, 부모 화면이 캔버스 위에 띄운 것은
+         * `data-canvas-overlay` 표시로 찾는다.
+         */
+        canvasOverlayInsets(containerRect) {
+            const container = this.$refs.container;
+            if (!container) return { top: 0, bottom: 0 };
+            const box = containerRect || container.getBoundingClientRect();
+            const rects = [...findOverlayRects(container), ...findOverlayRects(document, [PARENT_CANVAS_OVERLAY_SELECTOR])];
+            return overlayInsets(box, rects);
         },
         scheduleFitDiagramToViewport(options = {}) {
             const fitAndFocus = () => {
@@ -1238,9 +1220,6 @@ export default {
                     return;
                 }
 
-                const targetCenterX = (minX + maxX) / 2;
-                const targetCenterY = (minY + maxY) / 2;
-
                 // viewbox는 캐시 쓰지 않고 현재 보이는 영역 기준으로 재계산 (bpmn_util 포커싱.md)
                 canvas.viewbox(false);
                 const viewbox = canvas.viewbox();
@@ -1254,28 +1233,21 @@ export default {
                 const containerHeight = rect?.height || container?.clientHeight || viewbox.outer?.height || 0;
                 if (containerWidth <= 0 || containerHeight <= 0) return;
 
-                const focusPadding = options.padding ?? 180;
-                const maxZoom = options.maxZoom ?? 1.2;
-                const minZoom = options.minZoom ?? 0.2;
-                const focusWidth = Math.max(maxX - minX, 1);
-                const focusHeight = Math.max(maxY - minY, 1);
-                const scale = Math.min(
-                    maxZoom,
-                    Math.max(
-                        minZoom,
-                        Math.min(containerWidth / (focusWidth + focusPadding * 2), containerHeight / (focusHeight + focusPadding * 2))
-                    )
-                );
-                const viewboxWidth = containerWidth / scale;
-                const viewboxHeight = containerHeight / scale;
-
                 // Focused tasks should be large enough for labels to remain readable.
-                canvas.viewbox({
-                    x: targetCenterX - viewboxWidth / 2,
-                    y: targetCenterY - viewboxHeight / 2,
-                    width: viewboxWidth,
-                    height: viewboxHeight
+                // 캔버스 위 도구의 위 · 아래 띠를 뺀 자리의 가운데에 놓는다(띠가 없으면 예전과 같은 결과).
+                const focusBox = { x: minX, y: minY, width: Math.max(maxX - minX, 1), height: Math.max(maxY - minY, 1) };
+                const size = { width: containerWidth, height: containerHeight };
+                const insets = this.canvasOverlayInsets(rect);
+                const fitted = fitViewboxWithin(focusBox, size, insets, {
+                    padding: options.padding ?? 180,
+                    maxZoom: options.maxZoom ?? 1.2,
+                    minZoom: options.minZoom ?? 0.2
                 });
+                if (!fitted) return;
+                // 확대해 보면 풀 위 끝(세로 레인이면 레인 이름 줄)이 확대 막대 띠에 걸칠 수 있다 — 띠 바로 아래로 옮긴다
+                const pool = this.getDiagramContentBounds();
+                const view = pool ? nudgeEdgesOutOfBands(fitted, pool, size, insets, focusBox) : fitted;
+                canvas.viewbox({ x: view.x, y: view.y, width: view.width, height: view.height });
                 this.syncCanvasInteractionState?.();
             } catch (e) {
                 // 포커싱 실패 시에는 조용히 무시
