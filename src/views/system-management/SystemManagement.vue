@@ -296,7 +296,8 @@ export default defineComponent({
                 align: header.align,
                 sortable: header.sortable,
                 width: header.width,
-                minWidth: header.minWidth
+                // Vuetify 3.6 헤더 타입은 minWidth 를 문자열로만 받는다(그리는 쪽은 convertToUnit 이라 둘 다 된다).
+                minWidth: `${header.minWidth}px`
             }))
         );
 

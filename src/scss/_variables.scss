@@ -28,81 +28,89 @@ $box-shadow: 0 2px 6px rgba(37,83,185,.1) ;
     $body-font-family: $body-font-family,
     $heading-font-family: $body-font-family !default,
     // 👉 Typography
+    // Vuetify 3.6 부터 .text-* 의 font-family 에 !important 가 붙지 않고(3.4 까지는 붙음), body · button · caption ·
+    // overline 의 기본 줄 높이가 rem 에서 배수로 바뀌었다. 3.4 때와 같은 화면이 되도록 !important 와 3.4 기본 줄 높이를
+    // 여기에 적는다 — 빼면 .v-application .text-h2(디자인 시스템 덮개의 --cds-font-voice)가 이겨 제목이 명조로 바뀐다.
     $typography:
         (
             'h1': (
                 'size': 2.25rem,
                 'weight': 600,
                 'line-height': 2.75rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'h2': (
                 'size': 1.875rem,
                 'weight': 600,
                 'line-height': 2.25rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'h3': (
                 'size': 1.5rem,
                 'weight': 600,
                 'line-height': 2rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'h4': (
                 'size': 1.25rem,
                 'weight': 600,
                 'line-height': 1.6rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'h5': (
                 'size': 1.125rem,
                 'weight': 600,
                 'line-height': 1.6rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'h6': (
                 'size': 1rem,
                 'weight': 500,
                 'line-height': 1.2rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'subtitle-1': (
                 'size': 0.875rem,
                 'weight': 400,
                 'line-height': 1.1rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'subtitle-2': (
                 'size': 0.75rem,
                 'weight': 400,
                 'line-height': 1rem,
-                'font-family': inherit
+                'font-family': inherit !important
             ),
             'body-1': (
                 'size': 0.875rem,
                 'weight': 400,
-                'font-family': inherit
+                'line-height': 1.5rem,
+                'font-family': inherit !important
             ),
             'body-2': (
                 'size': 0.75rem,
                 'weight': 400,
-                'font-family': inherit
+                'line-height': 1.25rem,
+                'font-family': inherit !important
             ),
             'button': (
                 'size': 0.875rem,
                 'weight': 500,
-                'font-family': inherit,
+                'line-height': 2.25rem,
+                'font-family': inherit !important,
                 'text-transform': capitalize
             ),
             'caption': (
                 'size': 0.75rem,
                 'weight': 400,
-                'font-family': inherit
+                'line-height': 1.25rem,
+                'font-family': inherit !important
             ),
             'overline': (
                 'size': 0.75rem,
                 'weight': 500,
-                'font-family': inherit,
+                'line-height': 2rem,
+                'font-family': inherit !important,
                 'text-transform': uppercase
             )
         )

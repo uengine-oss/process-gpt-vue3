@@ -646,17 +646,39 @@ services:
     ports:
       - 4000:4000
 
-  db:
-    container_name: supabase-db
-    # PAL 모드 온톨로지 익스플로러(Apache AGE 그래프)용 커스텀 이미지.
-    # supabase/postgres 베이스에 AGE 확장을 설치한다 (./supabase-postgres-age/Dockerfile).
+  # db 의 데이터 디렉터리 소유자만 맞추고 끝나는 일회성 컨테이너.
+  # db 이미지는 USER postgres 로 처음부터 비루트로 돈다(Trivy DS-0002). 리눅스에서 처음 bind mount 하는
+  # ./volumes/db/data 는 root 소유라 postgres 로는 initdb 를 못 한다 — 예전에는 db 진입점이 root 로 시작해
+  # 이 chown 을 하고 gosu 로 내려갔다. 그 root 단계만 여기로 떼어 낸다(쿠버네티스의 initContainer 와 같은 꼴).
+  db-init:
+    container_name: supabase-db-init
     image: process-gpt/supabase-postgres-age:${SUPABASE_POSTGRES_AGE_TAG:-15.8.1.060-pg15}
-    build:
+    build: &db-build
       context: ./supabase-postgres-age
       args:
         SUPABASE_POSTGRES_IMAGE: ${SUPABASE_POSTGRES_IMAGE:-supabase/postgres:15.8.1.060}
         PG_MAJOR: ${POSTGRES_MAJOR_VERSION:-15}
         APACHE_AGE_REF: ${APACHE_AGE_REF:-PG15/v1.6.0-rc0}
+    user: root
+    entrypoint: ['sh', '-c']
+    command:
+      - >-
+        chown postgres:postgres /var/lib/postgresql/data &&
+        chmod 700 /var/lib/postgresql/data &&
+        find /var/lib/postgresql/data -mindepth 1 ! -user postgres -exec chown postgres:postgres {} +
+    restart: 'no'
+    volumes:
+      - ./volumes/db/data:/var/lib/postgresql/data:Z
+
+  db:
+    container_name: supabase-db
+    # PAL 모드 온톨로지 익스플로러(Apache AGE 그래프)용 커스텀 이미지.
+    # supabase/postgres 베이스에 AGE 확장을 설치한다 (./supabase-postgres-age/Dockerfile).
+    image: process-gpt/supabase-postgres-age:${SUPABASE_POSTGRES_AGE_TAG:-15.8.1.060-pg15}
+    build: *db-build
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
     healthcheck:
       test: pg_isready -U postgres -h localhost
       interval: 5s

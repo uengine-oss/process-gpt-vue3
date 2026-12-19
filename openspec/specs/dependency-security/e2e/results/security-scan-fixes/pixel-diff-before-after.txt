@@ -1,0 +1,25 @@
+01-login.png                             changed   0.00%  bbox None
+02-landing.png                           changed   0.00%  bbox (542, 34, 1341, 367)
+03-todolist.png                          changed   0.00%  bbox (1382, 129, 1391, 135)
+04-definition-map.png                    changed   0.00%  bbox (1325, 34, 1341, 50)
+05-chats.png                             changed   1.37%  bbox (528, 118, 1421, 755)
+06-account-settings.png                  changed   0.13%  bbox (227, 131, 1400, 163)
+07-admin-console.png                     changed   0.00%  bbox None
+08-process-architecture.png              changed   0.14%  bbox (227, 134, 1278, 251)
+09-organization.png                      changed   0.02%  bbox (227, 134, 277, 155)
+10-calendar.png                          changed   0.02%  bbox (227, 134, 277, 155)
+11-sidebar-tooltip.png                   changed   0.02%  bbox (227, 129, 1391, 155)
+12-sidebar-navigated.png                 changed   0.05%  bbox (122, 134, 277, 486)
+13-locale-en.png                         changed   0.05%  bbox (122, 129, 1391, 486)
+14-definition.png                        changed   0.04%  bbox (227, 134, 605, 689)
+15-edit-renamed.png                      changed   0.06%  bbox (227, 134, 1146, 690)
+16-version-dialog.png                    changed   0.40%  bbox (227, 134, 1277, 690)
+17-saved.png                             changed   0.05%  bbox (227, 134, 610, 690)
+18-form-editor.png                       changed   0.00%  bbox None
+19-form-preview.png                      changed   0.00%  bbox None
+20-execute-filled.png                    changed   0.10%  bbox (455, 69, 582, 502)
+21-instance.png                          changed   0.15%  bbox (27, 161, 1042, 479)
+22-chat-sent.png                         changed   1.28%  bbox (529, 118, 1398, 745)
+23-import-menu.png                       changed   0.07%  bbox (451, 217, 1284, 690)
+24-imported-from-excel.png               changed   0.00%  bbox None
+25-export-menu.png                       changed   0.11%  bbox (844, 209, 1278, 251)

@@ -161,7 +161,7 @@
                                     <v-list-item v-bind="itemProps">
                                         <template #append>
                                             <v-chip
-                                                v-if="aiSuggestion && aiSuggestion.megaId === item.raw.id"
+                                                v-if="aiSuggestion && aiSuggestion.megaId === item.value"
                                                 size="x-small"
                                                 color="primary"
                                                 variant="tonal"
@@ -191,7 +191,7 @@
                                     <v-list-item v-bind="itemProps">
                                         <template #append>
                                             <v-chip
-                                                v-if="aiSuggestion && aiSuggestion.majorId === item.raw.id"
+                                                v-if="aiSuggestion && aiSuggestion.majorId === item.value"
                                                 size="x-small"
                                                 color="primary"
                                                 variant="tonal"
