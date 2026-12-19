@@ -57,6 +57,10 @@
 
 - 영상 · 2026-12-19 12:39 · 만드는 중 · 에이전트가 녹화
 
+## PR
+
+- https://github.com/uengine-oss/process-gpt-vue3/pull/272 (2026-12-19 열림, 초안 아님, base main). 본문 머리에 「#271 다음 병합」 — 이 가지는 #271(feat/bpmn-toolbar-lane-overlap) 머리 b7241a2b 위에 쌓여 #271 이 병합되기 전까지 diff 에 #271 의 커밋도 보인다. 쌓은 뒤 #271 에 더해진 시험 커밋 72f9f44f 와 겹치는 파일은 없다. `canvasOverlayFit.js` 에는 export 함수 하나(`nudgeEdgesOutOfBands`)를 더했다고 적었다.
+
 ## 검수 요청
 
 - 검수 요청 · 2026-12-19 13:09
