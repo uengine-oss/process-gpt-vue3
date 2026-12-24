@@ -882,7 +882,9 @@ export default class CustomBpmnRenderer extends BaseRenderer {
     // 이벤트끼리의 연결선과 화살표 관련
     drawConnection(parentNode, element) {
         if (is(element, 'bpmn:SequenceFlow')) {
-            var strokeColor = 'black';
+            // 밝은 테마는 예전처럼 검정, 밤 테마는 테마 글자색(dsColor 'flow' → --bpmn-flow) — 화면에 보이는 색만이고
+            // 저장되는 XML · DI 색 속성은 건드리지 않는다. 선에 지정된 개별 색은 예전처럼 쓰지 않는다(dark-editor-toolbar design.md).
+            var strokeColor = dsColor('flow');
 
             const customMarkerUrl = createCustomMarker(parentNode, strokeColor);
 
