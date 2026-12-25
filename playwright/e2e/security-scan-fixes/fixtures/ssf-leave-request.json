@@ -1,0 +1,384 @@
+{
+ "id": "ssf_leave_request",
+ "name": "휴가 신청 (가나정밀)",
+ "type": "bpmn",
+ "definition": {
+  "data": [],
+  "roles": [
+   {
+    "name": "신청자",
+    "default": "a4f286f5-004d-455e-9160-ff153a80191b",
+    "endpoint": "",
+    "resolutionRule": ""
+   },
+   {
+    "name": "팀장",
+    "default": [],
+    "endpoint": "",
+    "resolutionRule": ""
+   },
+   {
+    "name": "인사팀",
+    "default": [],
+    "endpoint": "",
+    "resolutionRule": ""
+   }
+  ],
+  "events": [
+   {
+    "id": "start_event",
+    "name": "시작",
+    "role": "Staff",
+    "type": "startEvent",
+    "process": "Process_1",
+    "properties": "{}",
+    "description": "start event"
+   },
+   {
+    "id": "end_event",
+    "name": "끝",
+    "role": "HR Team",
+    "type": "endEvent",
+    "process": "Process_1",
+    "properties": "{}",
+    "description": "start event"
+   }
+  ],
+  "version": "0.4",
+  "gateways": [
+   {
+    "id": "gateway1",
+    "name": "승인 여부",
+    "role": "Supervisor",
+    "type": "exclusiveGateway",
+    "process": "Process_1",
+    "condition": {},
+    "properties": "{}",
+    "description": "Decide Approve or Reject description",
+    "conditionData": []
+   },
+   {
+    "id": "start_event",
+    "name": "시작",
+    "role": "Staff",
+    "type": "startEvent",
+    "srcTrg": null,
+    "process": "Process_1",
+    "condition": {},
+    "properties": "{}",
+    "description": "start event"
+   },
+   {
+    "id": "end_event",
+    "name": "끝",
+    "role": "HR Team",
+    "type": "endEvent",
+    "srcTrg": null,
+    "process": "Process_1",
+    "condition": {},
+    "properties": "{}",
+    "description": "start event"
+   }
+  ],
+  "sequences": [
+   {
+    "id": "SequenceFlow_start_event_task1",
+    "source": "start_event",
+    "target": "task1",
+    "condition": "",
+    "properties": "{}"
+   },
+   {
+    "id": "SequenceFlow_task1_task2",
+    "source": "task1",
+    "target": "task2",
+    "condition": "",
+    "properties": "{}"
+   },
+   {
+    "id": "SequenceFlow_task2_gateway1",
+    "source": "task2",
+    "target": "gateway1",
+    "condition": "",
+    "properties": "{}"
+   },
+   {
+    "id": "SequenceFlow_gateway1_task3",
+    "name": "${ssf_leave_request_task2_form.review_result == 'Reject'}",
+    "source": "gateway1",
+    "target": "task3",
+    "condition": "",
+    "properties": "{}"
+   },
+   {
+    "id": "SequenceFlow_gateway1_task4",
+    "name": "${ssf_leave_request_task2_form.review_result == 'Approve'}",
+    "source": "gateway1",
+    "target": "task4",
+    "condition": "",
+    "properties": "{}"
+   },
+   {
+    "id": "SequenceFlow_task3_end_event",
+    "source": "task3",
+    "target": "end_event",
+    "condition": "",
+    "properties": "{}"
+   },
+   {
+    "id": "SequenceFlow_task4_end_event",
+    "source": "task4",
+    "target": "end_event",
+    "condition": "",
+    "properties": "{}"
+   }
+  ],
+  "activities": [
+   {
+    "id": "task1",
+    "name": "휴가 신청서 작성",
+    "role": "신청자",
+    "tool": "formHandler:ssf_leave_request_task1_form",
+    "type": "userTask",
+    "agent": null,
+    "tools": [],
+    "skills": [],
+    "process": "ssf_leave_request",
+    "duration": 5,
+    "agentMode": "none",
+    "inputData": [],
+    "outputData": [
+     "휴가 신청서"
+    ],
+    "properties": "{}",
+    "agentConfig": null,
+    "attachments": [],
+    "checkpoints": [],
+    "description": "",
+    "instruction": "Staff이 휴가 신청서를 작성합니다.",
+    "orchestration": null,
+    "attachedEvents": null,
+    "usePresetAgent": false,
+    "customProperties": [],
+    "agentAssignedFrom": null
+   },
+   {
+    "id": "task2",
+    "name": "팀장 검토",
+    "role": "팀장",
+    "tool": "formHandler:ssf_leave_request_task2_form",
+    "type": "userTask",
+    "agent": null,
+    "tools": [],
+    "skills": [],
+    "process": "ssf_leave_request",
+    "duration": 5,
+    "menuName": "",
+    "agentMode": "none",
+    "inputData": [
+     "ssf_leave_request_task1_form.employee_name",
+     "ssf_leave_request_task1_form.vacation_start_date",
+     "ssf_leave_request_task1_form.vacation_end_date",
+     "ssf_leave_request_task1_form.vacation_reason"
+    ],
+    "outputData": [
+     "팀장 검토"
+    ],
+    "properties": "{}",
+    "systemName": "",
+    "agentConfig": {
+     "model": "",
+     "agent_cli": "claude-code",
+     "permission": "workspace_write"
+    },
+    "attachments": [],
+    "checkpoints": [],
+    "description": "",
+    "instruction": "Supervisor가 제출된 휴가 신청서를 검토합니다.",
+    "manualLinks": [],
+    "orchestration": null,
+    "attachedEvents": null,
+    "usePresetAgent": false,
+    "customProperties": [],
+    "agentAssignedFrom": "manual"
+   },
+   {
+    "id": "task3",
+    "name": "반려 사유 안내",
+    "role": "팀장",
+    "tool": "formHandler:ssf_leave_request_task3_form",
+    "type": "userTask",
+    "agent": null,
+    "tools": [],
+    "skills": [],
+    "process": "ssf_leave_request",
+    "duration": 5,
+    "agentMode": "none",
+    "inputData": [
+     "ssf_leave_request_task1_form.employee_name",
+     "ssf_leave_request_task2_form.review_comments",
+     "ssf_leave_request_task2_form.review_result"
+    ],
+    "outputData": [
+     "Rejection Notification Result"
+    ],
+    "properties": "{}",
+    "agentConfig": null,
+    "attachments": [],
+    "checkpoints": [],
+    "description": "",
+    "instruction": "Supervisor가 Reject된 경우 신청자에게 Rejection Reason를 통보합니다.",
+    "orchestration": null,
+    "attachedEvents": null,
+    "usePresetAgent": false,
+    "customProperties": [],
+    "agentAssignedFrom": null
+   },
+   {
+    "id": "task4",
+    "name": "휴가 등록",
+    "role": "인사팀",
+    "tool": "formHandler:ssf_leave_request_task4_form",
+    "type": "userTask",
+    "agent": null,
+    "tools": [],
+    "skills": [],
+    "process": "ssf_leave_request",
+    "duration": 5,
+    "agentMode": "none",
+    "inputData": [
+     "ssf_leave_request_task1_form.employee_name",
+     "ssf_leave_request_task1_form.vacation_start_date",
+     "ssf_leave_request_task1_form.vacation_end_date",
+     "ssf_leave_request_task2_form.review_result"
+    ],
+    "outputData": [
+     "Leave Request Registration Result"
+    ],
+    "properties": "{}",
+    "agentConfig": null,
+    "attachments": [],
+    "checkpoints": [],
+    "description": "",
+    "instruction": "HR Team이 Approve된 휴가 신청을 등록합니다.",
+    "orchestration": null,
+    "attachedEvents": null,
+    "usePresetAgent": false,
+    "customProperties": [],
+    "agentAssignedFrom": null
+   }
+  ],
+  "formDrafts": [],
+  "description": "가나정밀 휴가 신청(지어낸 예시) — 보안 업그레이드 회귀 시험용",
+  "version_tag": "minor",
+  "participants": {
+   "id": "Participant",
+   "name": "휴가 신청 (가나정밀)",
+   "processRef": "Process_1"
+  },
+  "subProcesses": [],
+  "shortDescription": {
+   "text": "가나정밀 휴가 신청(지어낸 예시)"
+  },
+  "instanceNamePattern": null,
+  "processDefinitionId": "ssf_leave_request",
+  "processDefinitionName": "휴가 신청 (가나정밀)"
+ },
+ "bpmn": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" xmlns:uengine=\"http://uengine\" xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\" id=\"Definitions_ssf_leave_request\" name=\"휴가 신청 (가나정밀)\" targetNamespace=\"http://bpmn.io/schema/bpmn\" exporter=\"Custom BPMN Modeler\" exporterVersion=\"1.0\">\n  <bpmn:collaboration id=\"Collaboration_1\">\n    <bpmn:participant id=\"Participant\" name=\"휴가 신청 (가나정밀)\" processRef=\"Process_1\" />\n  </bpmn:collaboration>\n  <bpmn:process id=\"Process_1\" name=\"휴가 신청 (가나정밀)\" isExecutable=\"true\" megaProcessId=\"미분류\" majorProcessId=\"미분류\">\n    <bpmn:extensionElements>\n      <uengine:properties json=\"{&#34;definitionName&#34;:&#34;휴가 신청 (가나정밀)&#34;,&#34;version&#34;:&#34;0.4&#34;,&#34;shortDescription&#34;:{&#34;text&#34;:&#34;&#34;}}\" />\n    </bpmn:extensionElements>\n    <bpmn:laneSet id=\"LaneSet_1\">\n      <bpmn:lane id=\"Lane_0\" name=\"신청자\" resolutionRule=\"\">\n        <bpmn:extensionElements>\n          <uengine:properties />\n        </bpmn:extensionElements>\n        <bpmn:flowNodeRef>task1</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>start_event</bpmn:flowNodeRef>\n      </bpmn:lane>\n      <bpmn:lane id=\"Lane_1\" name=\"팀장\" resolutionRule=\"\">\n        <bpmn:extensionElements>\n          <uengine:properties />\n        </bpmn:extensionElements>\n        <bpmn:flowNodeRef>task2</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>task3</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>gateway1</bpmn:flowNodeRef>\n      </bpmn:lane>\n      <bpmn:lane id=\"Lane_2\" name=\"인사팀\" resolutionRule=\"\">\n        <bpmn:extensionElements>\n          <uengine:properties />\n        </bpmn:extensionElements>\n        <bpmn:flowNodeRef>task4</bpmn:flowNodeRef>\n        <bpmn:flowNodeRef>end_event</bpmn:flowNodeRef>\n      </bpmn:lane>\n    </bpmn:laneSet>\n    <bpmn:sequenceFlow id=\"SequenceFlow_start_event_task1\" sourceRef=\"start_event\" targetRef=\"task1\" />\n    <bpmn:sequenceFlow id=\"SequenceFlow_task1_task2\" sourceRef=\"task1\" targetRef=\"task2\" />\n    <bpmn:sequenceFlow id=\"SequenceFlow_task2_gateway1\" sourceRef=\"task2\" targetRef=\"gateway1\" />\n    <bpmn:sequenceFlow id=\"SequenceFlow_gateway1_task3\" name=\"${ssf_leave_request_task2_form.review_result == &#39;Reject&#39;}\" sourceRef=\"gateway1\" targetRef=\"task3\">\n      <bpmn:extensionElements>\n        <uengine:properties />\n      </bpmn:extensionElements>\n    </bpmn:sequenceFlow>\n    <bpmn:sequenceFlow id=\"SequenceFlow_gateway1_task4\" name=\"${ssf_leave_request_task2_form.review_result == &#39;Approve&#39;}\" sourceRef=\"gateway1\" targetRef=\"task4\">\n      <bpmn:extensionElements>\n        <uengine:properties />\n      </bpmn:extensionElements>\n    </bpmn:sequenceFlow>\n    <bpmn:sequenceFlow id=\"SequenceFlow_task3_end_event\" sourceRef=\"task3\" targetRef=\"end_event\" />\n    <bpmn:sequenceFlow id=\"SequenceFlow_task4_end_event\" sourceRef=\"task4\" targetRef=\"end_event\" />\n    <bpmn:userTask id=\"task1\" name=\"휴가 신청서 작성\">\n      <bpmn:extensionElements>\n        <uengine:properties json=\"{&#34;role&#34;:&#34;신청자&#34;}\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>SequenceFlow_start_event_task1</bpmn:incoming>\n      <bpmn:outgoing>SequenceFlow_task1_task2</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:userTask id=\"task2\" name=\"팀장 검토\">\n      <bpmn:extensionElements>\n        <uengine:properties json=\"{&#34;role&#34;:&#34;팀장&#34;,&#34;duration&#34;:5,&#34;instruction&#34;:&#34;팀장가 제출된 휴가 신청서를 검토합니다.&#34;,&#34;description&#34;:&#34;&#34;,&#34;checkpoints&#34;:[],&#34;agent&#34;:null,&#34;usePresetAgent&#34;:false,&#34;agentMode&#34;:&#34;none&#34;,&#34;orchestration&#34;:null,&#34;agentConfig&#34;:{&#34;agent_cli&#34;:&#34;claude-code&#34;,&#34;model&#34;:&#34;&#34;,&#34;permission&#34;:&#34;workspace_write&#34;},&#34;agentAssignedFrom&#34;:&#34;manual&#34;,&#34;attachments&#34;:[],&#34;inputData&#34;:[&#34;ssf_leave_request_task1_form.employee_name&#34;,&#34;ssf_leave_request_task1_form.vacation_start_date&#34;,&#34;ssf_leave_request_task1_form.vacation_end_date&#34;,&#34;ssf_leave_request_task1_form.vacation_reason&#34;],&#34;tool&#34;:&#34;formHandler:ssf_leave_request_task2_form&#34;,&#34;customProperties&#34;:[],&#34;manualLinks&#34;:[],&#34;systemName&#34;:&#34;&#34;,&#34;menuName&#34;:&#34;&#34;,&#34;tools&#34;:[],&#34;skills&#34;:[],&#34;eventSynchronization&#34;:{&#34;eventType&#34;:&#34;&#34;,&#34;attributes&#34;:[],&#34;mappingContext&#34;:{&#34;mappingElements&#34;:[]}},&#34;mapperIn&#34;:{&#34;mappingElements&#34;:[]},&#34;comments&#34;:[]}\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>SequenceFlow_task1_task2</bpmn:incoming>\n      <bpmn:outgoing>SequenceFlow_task2_gateway1</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:userTask id=\"task3\" name=\"반려 사유 안내\">\n      <bpmn:extensionElements>\n        <uengine:properties json=\"{&#34;role&#34;:&#34;팀장&#34;}\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>SequenceFlow_gateway1_task3</bpmn:incoming>\n      <bpmn:outgoing>SequenceFlow_task3_end_event</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:userTask id=\"task4\" name=\"휴가 등록\">\n      <bpmn:extensionElements>\n        <uengine:properties json=\"{&#34;role&#34;:&#34;인사팀&#34;}\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>SequenceFlow_gateway1_task4</bpmn:incoming>\n      <bpmn:outgoing>SequenceFlow_task4_end_event</bpmn:outgoing>\n    </bpmn:userTask>\n    <bpmn:startEvent id=\"start_event\" name=\"시작\">\n      <bpmn:extensionElements>\n        <uengine:properties json=\"{&#34;role&#34;:&#34;신청자&#34;}\" />\n      </bpmn:extensionElements>\n      <bpmn:outgoing>SequenceFlow_start_event_task1</bpmn:outgoing>\n    </bpmn:startEvent>\n    <bpmn:endEvent id=\"end_event\" name=\"끝\">\n      <bpmn:extensionElements>\n        <uengine:properties json=\"{&#34;role&#34;:&#34;인사팀&#34;}\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>SequenceFlow_task3_end_event</bpmn:incoming>\n      <bpmn:incoming>SequenceFlow_task4_end_event</bpmn:incoming>\n    </bpmn:endEvent>\n    <bpmn:exclusiveGateway id=\"gateway1\" name=\"승인 여부\">\n      <bpmn:extensionElements>\n        <uengine:properties json=\"{&#34;role&#34;:&#34;팀장&#34;}\" />\n      </bpmn:extensionElements>\n      <bpmn:incoming>SequenceFlow_task2_gateway1</bpmn:incoming>\n      <bpmn:outgoing>SequenceFlow_gateway1_task3</bpmn:outgoing>\n      <bpmn:outgoing>SequenceFlow_gateway1_task4</bpmn:outgoing>\n    </bpmn:exclusiveGateway>\n  </bpmn:process>\n  <bpmndi:BPMNDiagram id=\"BPMNDiagram_1\">\n    <bpmndi:BPMNPlane id=\"BPMNPlane_1\" bpmnElement=\"Collaboration_1\">\n      <bpmndi:BPMNShape id=\"Participant_1\" bpmnElement=\"Participant\" isHorizontal=\"false\">\n        <dc:Bounds x=\"0\" y=\"-50\" width=\"360\" height=\"698\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_2\" bpmnElement=\"Lane_2\" isHorizontal=\"false\">\n        <dc:Bounds x=\"240\" y=\"-20\" width=\"120\" height=\"668\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_1\" bpmnElement=\"Lane_1\" isHorizontal=\"false\">\n        <dc:Bounds x=\"120\" y=\"-20\" width=\"120\" height=\"668\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_0\" bpmnElement=\"Lane_0\" isHorizontal=\"false\">\n        <dc:Bounds x=\"0\" y=\"-20\" width=\"120\" height=\"668\" />\n        <bpmndi:BPMNLabel />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_task1\" bpmnElement=\"task1\">\n        <dc:Bounds x=\"10\" y=\"124\" width=\"100\" height=\"80\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"10\" y=\"209\" width=\"100\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_task2\" bpmnElement=\"task2\">\n        <dc:Bounds x=\"130\" y=\"234\" width=\"100\" height=\"80\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"130\" y=\"319\" width=\"100\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_task3\" bpmnElement=\"task3\">\n        <dc:Bounds x=\"130\" y=\"424\" width=\"100\" height=\"80\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"130\" y=\"509\" width=\"100\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_task4\" bpmnElement=\"task4\">\n        <dc:Bounds x=\"250\" y=\"424\" width=\"100\" height=\"80\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"250\" y=\"509\" width=\"100\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_start_event\" bpmnElement=\"start_event\">\n        <dc:Bounds x=\"43\" y=\"60\" width=\"34\" height=\"34\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"43\" y=\"99\" width=\"34\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"Shape_end_event\" bpmnElement=\"end_event\">\n        <dc:Bounds x=\"283\" y=\"534\" width=\"34\" height=\"34\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"283\" y=\"573\" width=\"34\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"BPMNShape_gateway1\" bpmnElement=\"gateway1\" isMarkerVisible=\"true\">\n        <dc:Bounds x=\"155\" y=\"344\" width=\"50\" height=\"50\" />\n        <bpmndi:BPMNLabel>\n          <dc:Bounds x=\"155\" y=\"399\" width=\"50\" height=\"14\" />\n        </bpmndi:BPMNLabel>\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNEdge id=\"BPMNEdge_start_event_task1\" bpmnElement=\"SequenceFlow_start_event_task1\">\n        <di:waypoint x=\"60\" y=\"94\" />\n        <di:waypoint x=\"60\" y=\"124\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"BPMNEdge_task1_task2\" bpmnElement=\"SequenceFlow_task1_task2\">\n        <di:waypoint x=\"60\" y=\"204\" />\n        <di:waypoint x=\"60\" y=\"219\" />\n        <di:waypoint x=\"180\" y=\"219\" />\n        <di:waypoint x=\"180\" y=\"234\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"BPMNEdge_task2_gateway1\" bpmnElement=\"SequenceFlow_task2_gateway1\">\n        <di:waypoint x=\"180\" y=\"314\" />\n        <di:waypoint x=\"180\" y=\"344\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"BPMNEdge_gateway1_task3\" bpmnElement=\"SequenceFlow_gateway1_task3\">\n        <di:waypoint x=\"180\" y=\"394\" />\n        <di:waypoint x=\"180\" y=\"424\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"BPMNEdge_gateway1_task4\" bpmnElement=\"SequenceFlow_gateway1_task4\">\n        <di:waypoint x=\"180\" y=\"394\" />\n        <di:waypoint x=\"180\" y=\"409\" />\n        <di:waypoint x=\"300\" y=\"409\" />\n        <di:waypoint x=\"300\" y=\"424\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"BPMNEdge_task3_end_event\" bpmnElement=\"SequenceFlow_task3_end_event\">\n        <di:waypoint x=\"180\" y=\"504\" />\n        <di:waypoint x=\"180\" y=\"519\" />\n        <di:waypoint x=\"300\" y=\"519\" />\n        <di:waypoint x=\"300\" y=\"534\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"BPMNEdge_task4_end_event\" bpmnElement=\"SequenceFlow_task4_end_event\">\n        <di:waypoint x=\"300\" y=\"504\" />\n        <di:waypoint x=\"300\" y=\"534\" />\n      </bpmndi:BPMNEdge>\n    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n",
+ "forms": [
+  {
+   "id": "ssf_leave_request_task3_form",
+   "activity_id": "task3",
+   "html": "<section>\n  <div class='row' name='rejection_notification_layout' alias='반려 사유 통보 레이아웃' is_multidata_mode='false'>\n    <div class='col-sm-12'>\n      <textarea-field name='rejection_reason_notification' alias='반려 사유 통보 결과' rows='5' disabled='false' readonly='false'></textarea-field>\n    </div>\n  </div>\n</section>",
+   "fields_json": [
+    {
+     "key": "rejection_reason_notification",
+     "text": "Rejection Notification Result",
+     "type": "textarea",
+     "disabled": "false",
+     "readonly": "false"
+    }
+   ]
+  },
+  {
+   "id": "ssf_leave_request_task2_form",
+   "activity_id": "task2",
+   "html": "<section>\n  <div class='row' name='vacation_review_form' alias='신청서 검토' is_multidata_mode='false'>\n    <div class='col-sm-6'>\n      <text-field name='review_result' alias='검토 결과' type='text' disabled='false' readonly='false'></text-field>\n    </div>\n    <div class='col-sm-12'>\n      <textarea-field name='review_comment' alias='검토 의견' rows='6' disabled='false' readonly='false'></textarea-field>\n    </div>\n  </div>\n</section>",
+   "fields_json": [
+    {
+     "key": "review_result",
+     "text": "Review Result",
+     "type": "text"
+    },
+    {
+     "key": "review_comment",
+     "text": "Review Comments",
+     "type": "textarea"
+    }
+   ]
+  },
+  {
+   "id": "ssf_leave_request_task1_form",
+   "activity_id": "task1",
+   "html": "<section>\n  <div class='row' name='vacation_application_form' alias='휴가 신청서 작성' is_multidata_mode='false'>\n    <div class='col-sm-6'>\n      <text-field name='employee_name' alias='사원 이름' type='text' disabled='false' readonly='false'></text-field>\n    </div>\n    <div class='col-sm-6'>\n      <text-field name='vacation_start_date' alias='휴가 시작일' type='date' disabled='false' readonly='false'></text-field>\n    </div>\n    <div class='col-sm-6'>\n      <text-field name='vacation_end_date' alias='휴가 종료일' type='date' disabled='false' readonly='false'></text-field>\n    </div>\n    <div class='col-sm-6'>\n      <textarea-field name='vacation_reason' alias='휴가 사유' rows='4' disabled='false' readonly='false'></textarea-field>\n    </div>\n  </div>\n</section>",
+   "fields_json": [
+    {
+     "key": "employee_name",
+     "text": "Employee Name",
+     "type": "text",
+     "disabled": "false",
+     "readonly": "false"
+    },
+    {
+     "key": "vacation_start_date",
+     "text": "Leave Start Date",
+     "type": "date",
+     "disabled": "false",
+     "readonly": "false"
+    },
+    {
+     "key": "vacation_end_date",
+     "text": "Leave End Date",
+     "type": "date",
+     "disabled": "false",
+     "readonly": "false"
+    },
+    {
+     "key": "vacation_reason",
+     "text": "Leave Reason",
+     "type": "textarea",
+     "disabled": "false",
+     "readonly": "false"
+    }
+   ]
+  },
+  {
+   "id": "ssf_leave_request_task4_form",
+   "activity_id": "task4",
+   "html": "<section>\n  <div class='row' name='vacation_request_registration' alias='휴가 신청 등록' is_multidata_mode='false'>\n    <div class='col-sm-6'>\n      <text-field name='vacation_request_date' alias='휴가 신청일' type='date' disabled='false' readonly='false'></text-field>\n    </div>\n    <div class='col-sm-6'>\n      <user-select-field name='hr_team_member' alias='담당 인사팀원' disabled='false' readonly='false'></user-select-field>\n    </div>\n    <div class='col-sm-12'>\n      <textarea-field name='vacation_request_result' alias='휴가 신청 등록 결과' rows='4' disabled='false' readonly='false'></textarea-field>\n    </div>\n  </div>\n</section>",
+   "fields_json": [
+    {
+     "key": "vacation_request_date",
+     "text": "Leave Request Date",
+     "type": "date",
+     "disabled": "false",
+     "readonly": "false"
+    },
+    {
+     "key": "hr_team_member",
+     "text": "Assigned HR Team Member",
+     "type": "user-select",
+     "disabled": "false",
+     "readonly": "false"
+    },
+    {
+     "key": "vacation_request_result",
+     "text": "Leave Request Registration Result",
+     "type": "textarea",
+     "disabled": "false",
+     "readonly": "false"
+    }
+   ]
+  }
+ ]
+}

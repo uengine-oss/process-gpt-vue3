@@ -70,3 +70,9 @@ RUN set -eux; \
         cp /tmp/age-artifacts/extension/age* "${sharedir}/extension/"; \
     done; \
     rm -rf /tmp/age-artifacts
+
+# 비루트로 띄운다(Trivy DS-0002). 베이스 진입점은 root 로 시작해 데이터 디렉터리를 만들고 chown 한 뒤 gosu 로
+# postgres 로 내려간다 — root 로 하는 일은 그것뿐이다. 새 이름 있는 볼륨은 아래 디렉터리 소유자를 물려받고,
+# bind mount(./volumes/db/data)는 docker-compose.yaml 의 db-init 이 소유자만 맞춘 뒤 db 를 띄운다.
+RUN install -d -o postgres -g postgres -m 700 /var/lib/postgresql/data
+USER postgres

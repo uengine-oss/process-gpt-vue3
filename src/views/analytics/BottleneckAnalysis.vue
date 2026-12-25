@@ -887,7 +887,7 @@ function getActivityStandardMinutes(activityId: string): number {
     return activityConfig.value.get(activityId)?.standardMinutes || defaultStandardMinutes.value;
 }
 
-function setActivityStandardMinutes(activityId: string, activityName: string, value: number) {
+function setActivityStandardMinutes(activityId: string, activityName: string, value: number | string) {
     const current = editedActivityConfig.value.get(activityId) || {
         standardMinutes: defaultStandardMinutes.value,
         roleName: 'Default',
@@ -923,7 +923,7 @@ function getActivityComplexity(activityId: string): number {
     return activityConfig.value.get(activityId)?.complexityFactor || 1.0;
 }
 
-function setActivityComplexity(activityId: string, activityName: string, value: number) {
+function setActivityComplexity(activityId: string, activityName: string, value: number | string) {
     const current = editedActivityConfig.value.get(activityId) || {
         standardMinutes: defaultStandardMinutes.value,
         roleName: 'Default',
@@ -949,7 +949,7 @@ function deleteRole(roleName: string) {
     fteCapacity.value.delete(roleName);
 }
 
-function updateRoleCapacity(roleName: string, field: string, value: number) {
+function updateRoleCapacity(roleName: string, field: string, value: number | string) {
     const capacity = fteCapacity.value.get(roleName);
     if (capacity) {
         capacity[field] = Number(value);

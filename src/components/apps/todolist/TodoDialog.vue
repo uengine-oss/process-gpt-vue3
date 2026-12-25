@@ -1,9 +1,9 @@
 <template>
     <div>
-        <v-card v-if="type == 'view'">
+        <v-card v-if="localType == 'view'">
             <v-card-title class="d-flex align-center justify-space-between pt-3 pl-5">
                 <h4 class="text-h4">{{ $t('TodoDialog.todo') }}</h4>
-                <v-icon @click="type = 'edit'">mdi-pencil</v-icon>
+                <v-icon @click="localType = 'edit'">mdi-pencil</v-icon>
             </v-card-title>
 
             <v-card-text class="px-6">
@@ -36,9 +36,9 @@
 
         <v-card v-else class="isMobile-add-todo-dialog-box">
             <v-row class="ma-0 pa-4 pb-0 align-center">
-                <div v-if="type && type == 'edit'" class="d-flex">
+                <div v-if="localType && localType == 'edit'" class="d-flex">
                     <v-card-title class="pa-0">{{ $t('TodoDialog.editTask') }}</v-card-title>
-                    <v-icon @click="type = 'view'">mdi-arrow-left</v-icon>
+                    <v-icon @click="localType = 'view'">mdi-arrow-left</v-icon>
                 </div>
 
                 <v-card-title v-else class="pa-0 pb-0">
@@ -91,7 +91,8 @@ export default {
         instId: { type: String, default: '' },
         defId: { type: String, default: '' }
     },
-    data: () => ({
+    data: (vm) => ({
+        localType: vm.type,
         newTask: {
             taskId: '',
             endpoint: '',
@@ -134,6 +135,11 @@ export default {
         }
 
         this.formDefId = this.newTask.tool.replace('formHandler:', '');
+    },
+    watch: {
+        type(newVal) {
+            this.localType = newVal;
+        }
     },
     computed: {
         isMobile() {

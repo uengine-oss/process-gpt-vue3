@@ -68,8 +68,8 @@ const dialog = ref(false);
 
                     <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn color="error" text @click="dialog = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
-                        <v-btn color="success" text @click="dialog = false" variant="tonal" class="px-4 rounded-pill"> Save </v-btn>
+                        <v-btn color="error" text="" @click="dialog = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
+                        <v-btn color="success" text="" @click="dialog = false" variant="tonal" class="px-4 rounded-pill"> Save </v-btn>
                     </v-card-actions>
                 </v-container>
             </v-card>

@@ -1,0 +1,627 @@
+[
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Error refreshing session: AuthSessionMissingError: Auth session missing!"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Error refreshing session: AuthSessionMissingError: Auth session missing!"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 429 ()"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Error refreshing session: AuthSessionMissingError: Auth session missing!"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Error refreshing session: AuthSessionMissingError: Auth session missing!"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "스킬 제안 배치 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "테넌트 스킬 목록 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 406 (Not Acceptable)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "스킬 제안 배치 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "login",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definition-map",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 406 (Not Acceptable)"
+ },
+ {
+  "where": "/definition-map",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definition-map",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/definition-map",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "[Backend] 'saveAccessPage' threw (mode=ProcessGPT). Error: error in putObject: error in putObject:400 Bad Request Could not find the 'device_id' column of 'user_devices' in the schema cache: Could not"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/account-settings",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/account-settings",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "스킬 제안 배치 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "테넌트 스킬 목록 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "스킬 제안 배치 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/todolist",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/todolist",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/todolist",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/todolist",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "스킬 제안 배치 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "[Backend] 'getPaletteTaskTypes' threw (mode=ProcessGPT). It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load palette task types: It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "[Backend] 'getTaskSystems' threw (mode=ProcessGPT). It: error in list: error in list: relation \"public.task_systems\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load task systems: It: error in list: error in list: relation \"public.task_systems\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "[Backend] 'getPaletteTaskTypes' threw (mode=ProcessGPT). It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load palette task types: It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "[Backend] 'getTaskCatalogList' threw (mode=ProcessGPT). It: error in list: error in list: relation \"public.task_catalog\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load task catalog: It: error in list: error in list: relation \"public.task_catalog\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "테넌트 스킬 목록 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "[Backend] 'getPaletteTaskTypes' threw (mode=ProcessGPT). It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load palette task types: It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/ui-definitions/ssf_leave_request_task1_form",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/ui-definitions/ssf_leave_request_task1_form",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/ui-definitions/ssf_leave_request_task1_form",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/ui-definitions/ssf_leave_request_task1_form",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/ui-definitions/ssf_leave_request_task1_form",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/ui-definitions/ssf_leave_request_task1_form",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/ui-definitions/ssf_leave_request_task1_form",
+  "kind": "pageerror",
+  "text": "Bootstrap's JavaScript requires jQuery version 1.9.1 or higher, but lower than version 3"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 406 (Not Acceptable)"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "[Backend] 'getPaletteTaskTypes' threw (mode=ProcessGPT). It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load palette task types: It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/definition-map/sub/ssf_leave_request",
+  "kind": "pageerror",
+  "text": "Error"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "[Backend] 'saveAccessPage' threw (mode=ProcessGPT). Error: error in putObject: error in putObject:400 Bad Request Could not find the 'device_id' column of 'user_devices' in the schema cache: Could not"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/chats",
+  "kind": "console",
+  "text": "[Backend] 'saveAccessPage' threw (mode=ProcessGPT). Error: error in putObject: error in putObject:400 Bad Request Could not find the 'device_id' column of 'user_devices' in the schema cache: Could not"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "스킬 제안 배치 조회 실패: Target service has some problem"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "[Backend] 'getPaletteTaskTypes' threw (mode=ProcessGPT). It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/definitions/ssf_leave_request",
+  "kind": "console",
+  "text": "Failed to load palette task types: It: error in list: error in list: relation \"public.palette_task_types\" does not exist 42P01"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+ },
+ {
+  "where": "/process-architecture",
+  "kind": "console",
+  "text": "user_devices 갱신 오류: {code: PGRST204, details: null, hint: null, message: Could not find the 'device_id' column of 'user_devices' in the schema cache}"
+ }
+]

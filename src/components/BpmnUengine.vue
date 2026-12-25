@@ -62,7 +62,7 @@
             </div>
         </div>
     </div>
-    <v-dialog v-model="isPreviewPDFDialog" max-width="1160px">
+    <v-dialog v-model="localIsPreviewPDFDialog" max-width="1160px">
         <v-card>
             <v-card-title class="headline">{{ $t('PDFPreviewer.title') }}</v-card-title>
             <PDFPreviewer :bpmnViewer="bpmnViewer" @closeDialog="closePDFDialog" />
@@ -218,6 +218,7 @@ export default {
     },
     data: function () {
         return {
+            localIsPreviewPDFDialog: this.isPreviewPDFDialog,
             diagramXML: null,
             bpmnXML: null,
             acceptedCurrentBpmnSnapshot: null,
@@ -545,6 +546,9 @@ export default {
             deep: true
         },
         isPreviewPDFDialog(val) {
+            this.localIsPreviewPDFDialog = val;
+        },
+        localIsPreviewPDFDialog(val) {
             if (!val) {
                 this.$emit('closePDFDialog');
             }

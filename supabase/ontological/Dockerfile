@@ -10,6 +10,8 @@ ARG OG_REF=3179cc7
 FROM ${BASE_IMAGE} AS build
 ARG OG_REF
 ENV DEBIAN_FRONTEND=noninteractive
+# 베이스가 비루트 USER 를 둔 AGE 이미지(supabase/age/Dockerfile)여도 빌드는 root 로 한다.
+USER root
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl git pkg-config gcc g++ make libc6-dev libssl-dev clang libclang-dev \
@@ -33,6 +35,7 @@ RUN PGC="$(readlink -f /usr/bin/pg_config)" \
  && ls -l /out/lib /out/extension
 
 FROM ${BASE_IMAGE}
+USER root
 COPY --from=build /out /tmp/og-out
 RUN set -eux; \
     libdir="$(dirname "$(dirname "$(readlink -f /usr/bin/postgres)")")/lib"; \
@@ -42,3 +45,12 @@ RUN set -eux; \
     cp /tmp/og-out/extension/* "$extdir/"; \
     chmod u-w "$libdir" "$extdir"; \
     rm -rf /tmp/og-out
+
+# 비루트로 띄운다(Trivy DS-0002). 까닭과 방식은 supabase/age/Dockerfile 의 같은 단계 설명을 본다 —
+# supabase CLI 진입점이 root 로 쓰던 파일과 새 볼륨의 데이터 디렉터리를 미리 postgres 소유로 둔다.
+RUN set -eux; \
+    install -d -o postgres -g postgres -m 700 /var/lib/postgresql/data; \
+    [ -e /etc/postgresql.schema.sql ] || install -o postgres -g postgres -m 600 /dev/null /etc/postgresql.schema.sql; \
+    chown postgres:postgres /etc/postgresql.schema.sql; \
+    if [ -e /docker-entrypoint-initdb.d/migrate.sh ]; then chown postgres:postgres /docker-entrypoint-initdb.d/migrate.sh; fi
+USER postgres

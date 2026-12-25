@@ -41,7 +41,7 @@ const select = ref([
                     <v-btn color="primary" @click="dialog2 = true" variant="tonal" class="px-4 rounded-pill"> Open Dialog 2 </v-btn>
                 </v-card-text>
                 <v-card-actions>
-                    <v-btn color="error" text @click="dialog = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
+                    <v-btn color="error" text="" @click="dialog = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -53,7 +53,7 @@ const select = ref([
                     <v-btn color="secondary" @click="dialog3 = !dialog3" variant="tonal" class="px-4 rounded-pill"> Open Dialog 3 </v-btn>
                 </v-card-text>
                 <v-card-actions>
-                    <v-btn color="error" text @click="dialog2 = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
+                    <v-btn color="error" text="" @click="dialog2 = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -64,7 +64,7 @@ const select = ref([
                     <span>Dialog 3</span>
                 </v-card-title>
                 <v-card-actions>
-                    <v-btn color="error" text @click="dialog3 = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
+                    <v-btn color="error" text="" @click="dialog3 = false" variant="tonal" class="px-4 rounded-pill"> Close </v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
