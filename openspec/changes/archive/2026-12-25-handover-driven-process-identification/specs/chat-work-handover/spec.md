@@ -113,9 +113,7 @@ The recipient's work item MUST appear in the recipient's work list.
 - **THEN** the work item MUST be in progress and listed on the recipient's work board
 
 ### Requirement: Handing over completes the sender's received work
-When a person hands over from a room they received through a handover, the work item
-they received there MUST be completed. Otherwise the screen says the work was done and
-passed on while the record says it is still open.
+When a person hands over from a room they received through a handover, the work item they received there MUST be completed. Otherwise the screen says the work was done and passed on while the record says it is still open.
 
 #### Scenario: Passing on completes the received work item
 - **GIVEN** a person received "견적 검토" in a room
@@ -123,11 +121,7 @@ passed on while the record says it is still open.
 - **THEN** their "견적 검토" work item MUST be completed
 
 ### Requirement: A room handed to an agent can be closed
-The agent's work item completes when the agent finishes, but the sender stays in the
-room and may still pass the result on, so the work item alone cannot tell whether the
-work ended. In such a room, after the agent finished and before anything was handed on,
-the handover dialog MUST offer ending the work, which records `closed_at` on the handover.
-Rooms whose end is decided by a person's work item MUST NOT offer it.
+The agent's work item completes when the agent finishes, but the sender stays in the room and may still pass the result on, so the work item alone cannot tell whether the work ended. In such a room, after the agent finished and before anything was handed on, the handover dialog MUST offer ending the work, which records `closed_at` on the handover. Rooms whose end is decided by a person's work item MUST NOT offer it.
 
 #### Scenario: Ending work after the agent finished
 - **GIVEN** a user handed work to an agent and the agent finished
