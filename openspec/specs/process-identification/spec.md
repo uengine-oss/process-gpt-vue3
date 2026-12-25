@@ -1,7 +1,8 @@
 # process-identification Specification
 
-## ADDED Requirements
-
+## Purpose
+TBD - created by archiving change handover-driven-process-identification. Update Purpose after archive.
+## Requirements
 ### Requirement: Process identification is a distinct capability from process improvement
 The product MUST separate **identification** (finding work that has no process
 definition yet) from **improvement** (changing a process that already exists).
@@ -102,11 +103,7 @@ from control-flow discovery.
 - **THEN** that label MUST be used as the activity name
 
 ### Requirement: The thread starter's work is the first step
-The first trusted handover of a thread (`chat_handover` or `todolist`) carries what
-the sender has done so far. That work, performed by the sender, MUST become the first
-step of the case. Without it the step that started the work and its performer are
-lost, and a plain handover between two people has a single step and is never analyzed.
-An implicit delegation's raw text MUST NOT be used for this.
+The first trusted handover of a thread (`chat_handover` or `todolist`) carries what the sender has done so far. That work, performed by the sender, MUST become the first step of the case. Without it the step that started the work and its performer are lost, and a plain handover between two people has a single step and is never analyzed. An implicit delegation's raw text MUST NOT be used for this.
 
 #### Scenario: The starter's work becomes the first step
 - **GIVEN** 김 hands over to 이팀장 after "견적서 작성", and 이팀장 hands over to 박대리
@@ -139,11 +136,7 @@ business but never discovered.
 - **THEN** the rework variants MUST be one business and the approver variants MUST be one business
 
 ### Requirement: Only finished threads are discovered
-A thread is finished when the work item last received in it is completed. The last
-assignee does not hand over again, so "no further handover" cannot tell the end. When
-the last handover went to an agent, the thread is finished only when the sender ended
-the work (`closed_at`). Threads in progress MUST NOT change the discovered process; they
-MUST still be listed, marked as in progress, and counted in the statistics.
+A thread is finished when the work item last received in it is completed. The last assignee does not hand over again, so "no further handover" cannot tell the end. When the last handover went to an agent, the thread is finished only when the sender ended the work (`closed_at`). Threads in progress MUST NOT change the discovered process; they MUST still be listed, marked as in progress, and counted in the statistics.
 
 #### Scenario: An unfinished thread does not make later steps optional
 - **GIVEN** three finished quote threads and one stopped after the draft
@@ -209,3 +202,4 @@ generation SHALL begin without further input.
 - **GIVEN** the discovered process contains a step that can be skipped
 - **WHEN** the conversion request is composed
 - **THEN** that step MUST be marked as conditional in the request
+
