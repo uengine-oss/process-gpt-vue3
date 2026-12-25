@@ -10,6 +10,7 @@ import { isDegenerateWaypoints, routeSequenceFlow } from '@/utils/bpmnEdgeRoute'
 import '@/components/autoLayout/graph-algorithm.js';
 import '@/components/autoLayout/enhancedSugiyamaLayout.js';
 import '@/components/autoLayout/bpmn-auto-layout.js';
+import { gatewayExtensionProps } from '@/utils/branchConditions';
 export default {
     name: 'BPMNXmlGenerator',
     props: {
@@ -370,6 +371,8 @@ export default {
                                 source: element.source || '',
                                 gateWayType: element.type === 'ExclusiveGateway' ? 'bpmn:exclusiveGateway' : 'bpmn:parallelGateway',
                                 description: element.description || '',
+                                conditionData: Array.isArray(element.conditionData) ? element.conditionData : [],
+                                condition: element.condition || '',
                                 x: element.x,
                                 y: element.y,
                                 width: element.width,
@@ -446,6 +449,8 @@ export default {
                                 source: element.source || '',
                                 gateWayType: element.type === 'ExclusiveGateway' ? 'bpmn:exclusiveGateway' : 'bpmn:parallelGateway',
                                 description: element.description || '',
+                                conditionData: Array.isArray(element.conditionData) ? element.conditionData : [],
+                                condition: element.condition || '',
                                 x: element.x,
                                 y: element.y,
                                 width: element.width,
@@ -659,8 +664,10 @@ export default {
                 gw.appendChild(out);
             });
 
-            if (element.description) {
-                gw.appendChild(this.buildExtension(xmlDoc, { description: element.description }));
+            // 판단 근거(conditionData)와 조건도 XML 에 싣는다 — 싣지 않으면 편집기 저장(XML → 정의) 때 사라진다.
+            const gwProps = gatewayExtensionProps(element);
+            if (gwProps) {
+                gw.appendChild(this.buildExtension(xmlDoc, gwProps));
             }
 
             process.appendChild(gw);

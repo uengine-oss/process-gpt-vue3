@@ -13,6 +13,7 @@ import { getBpmnModelService } from '@/services/bpmnModelService';
 import { normalizeUengineBpmnXmlForBackend } from '@/utils/uengineXmlTransform';
 import { syncBpmnCallActivitiesIntoDefinition } from '@/utils/bpmnCallActivityDefinitionSync';
 import { buildChangeSignature } from '@/utils/xmlDiff';
+import { preserveBranchConditions } from '@/utils/branchConditions';
 import {
     convertXMLToJSON as convertXMLToJSONShared,
     reorderActivitiesBySequence as reorderActivitiesBySequenceShared
@@ -249,6 +250,9 @@ export default {
                 );
             }
             this.mergeSubProcessActivitiesRecursively(newProcessDefinition.subProcesses, previousActivityMap);
+            // 분기 조건(게이트웨이 conditionData · condition, 연결선 condition)도 XML 에서 오지 못했으면 이전 정의에서 채운다.
+            // 대화로 만든 정의는 XML 에 게이트웨이 판단 근거가 없어 첫 편집기 저장에서 사라졌다.
+            preserveBranchConditions(newProcessDefinition, previousDefinition);
             return newProcessDefinition;
         },
         async checkedFormData() {
