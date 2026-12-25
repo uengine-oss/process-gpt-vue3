@@ -1,6 +1,6 @@
 <template>
     <div>
-        <textarea class="xml-editor" v-model="xml" @input="updateText" @change="changeBpmn"></textarea>
+        <textarea class="xml-editor" v-model="localXml" @input="updateText" @change="changeBpmn"></textarea>
     </div>
 </template>
 
@@ -8,7 +8,9 @@
 export default {
     name: 'XMLEditor',
     data() {
-        return {};
+        return {
+            localXml: this.xml
+        };
     },
     props: {
         xml: {
@@ -16,9 +18,14 @@ export default {
             required: true
         }
     },
+    watch: {
+        xml(newVal) {
+            this.localXml = newVal;
+        }
+    },
     methods: {
         changeBpmn(newVal) {
-            this.$emit('changeBpmn', this.xml);
+            this.$emit('changeBpmn', this.localXml);
         }
     }
 };

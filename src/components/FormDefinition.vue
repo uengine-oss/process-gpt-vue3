@@ -12,7 +12,7 @@
                         :key="mashupKey"
                         @onInitKEditorContent="updateKEditorContentBeforeSave"
                         @onChangeKEditorContent="changedKEditorContent"
-                        @update:modelValue="(val) => (modelValue = val)"
+                        @update:modelValue="(val) => (localModelValue = val)"
                     />
                 </div>
                 <div v-else class="align-self-center">
@@ -115,7 +115,8 @@ export default {
         DynamicForm,
         FormDesigner
     },
-    data: () => ({
+    data: (vm) => ({
+        localModelValue: vm.modelValue,
         chatInfo: {
             title: '',
             text: 'uiDefinition.uiDefinitionExplanation'
@@ -164,8 +165,8 @@ export default {
         // }
         // reloadOnConnectionFailure()
 
-        if (this.modelValue != '') {
-            this.kEditorInput = this.dynamicFormHTMLToKeditorContentHTML(this.modelValue);
+        if (this.localModelValue != '') {
+            this.kEditorInput = this.dynamicFormHTMLToKeditorContentHTML(this.localModelValue);
         }
 
         const isUseDataSource = localStorage.getItem('isUseDataSource');
@@ -198,15 +199,19 @@ export default {
         }
     },
     watch: {
+        // prop 은 읽기 전용이라 편집값은 지역 사본에 둔다(Vue 3.5). 부모가 새 값을 주면 사본을 맞춘다.
+        modelValue(newVal) {
+            this.localModelValue = newVal;
+        },
         type(newVal, oldVal) {
             if (newVal === 'edit') {
-                this.applyNewSrcToMashup(this.modelValue);
+                this.applyNewSrcToMashup(this.localModelValue);
             } else {
                 this.applyToPreviewTab();
             }
         },
         // 미리보기 탭은 한 번 열리면 계속 떠 있다. 편집 탭에서 고친 폼이 넘어오면 다시 그린다.
-        modelValue(newVal, oldVal) {
+        localModelValue(newVal, oldVal) {
             if (this.type === 'preview' && newVal !== oldVal) this.applyToPreviewTab();
         },
         previewHTML: {
@@ -355,7 +360,7 @@ export default {
 
             if (this.useNewEditor && this.type === 'edit') {
                 // 저장 형식을 그대로 넘긴다 — KEditor용 변환(dynamicFormHTMLToKeditorContentHTML 등)을 거치지 않는다
-                this.designerSource = this.modelValue || this.formHTML || '';
+                this.designerSource = this.localModelValue || this.formHTML || '';
                 this.isShowMashup = true;
                 this.loadDefaultForm();
                 this.$nextTick(() => this.applyToPreviewTab());
@@ -363,8 +368,8 @@ export default {
             }
 
             let tempHTML = '';
-            if (this.modelValue) {
-                tempHTML = this.dynamicFormHTMLToKeditorContentHTML(this.modelValue);
+            if (this.localModelValue) {
+                tempHTML = this.dynamicFormHTMLToKeditorContentHTML(this.localModelValue);
             } else {
                 tempHTML = this.dynamicFormHTMLToKeditorContentHTML(this.formHTML);
             }
@@ -381,7 +386,7 @@ export default {
          */
         beforeSendMessage(newMessage) {
             if (this.type == 'simulation') {
-                this.prevFormOutput = this.dynamicFormHTMLToKeditorContentHTML(this.modelValue);
+                this.prevFormOutput = this.dynamicFormHTMLToKeditorContentHTML(this.localModelValue);
             } else if (this.$refs.designer) {
                 // 프롬프트가 설명하는 형식(row-layout + 바인딩) 그대로 준다.
                 // 기본 폼("자유입력")을 그대로 둔 채 요청하면 "새로 만들기"로 보낸다 — 기존 폼이 비면
@@ -392,7 +397,7 @@ export default {
                 this.prevFormOutput = this.$refs.mashup.getKEditorContentHtml();
             }
             newMessage.mentionedUsers = null;
-            const beforeHtml = this.$refs.designer ? this.$refs.designer.getFormHtml() : this.modelValue || this.formHTML || '';
+            const beforeHtml = this.$refs.designer ? this.$refs.designer.getFormHtml() : this.localModelValue || this.formHTML || '';
             this.aiStopped = false;
             this.aiSkippedEdits = 0;
             this.generator.sendMessageWithPrevFormOutput(newMessage);
@@ -875,7 +880,7 @@ export default {
                     }
                     const sourceHtml = pickPreviewSource({
                         editorHtml: me.$refs.mashup ? me.getFormHTML() : '',
-                        draftHtml: me.modelValue,
+                        draftHtml: me.localModelValue,
                         savedHtml: me.formHTML
                     });
                     me.previewHTML = sourceHtml ? me.keditorContentHTMLToDynamicFormHTML(sourceHtml) : '';

@@ -4,7 +4,7 @@
             selectable
             v-model:id="value.name"
             :x="50"
-            v-model:y="y"
+            v-model:y="localY"
             :width="50"
             :text="value.name"
             :_style="{
@@ -15,7 +15,7 @@
 
         <circle-element
             :x="100"
-            v-model:y="y"
+            v-model:y="localY"
             :width="7"
             :height="7"
             selectable
@@ -60,10 +60,15 @@ export default {
     },
     data: function () {
         return {
+            localY: this.y,
             menuList: [{ name: 'Edit' }, { name: 'Delete' }]
         };
     },
-    watch: {},
+    watch: {
+        y(newVal) {
+            this.localY = newVal;
+        }
+    },
     mounted() {},
     methods: {
         handleClick(event) {

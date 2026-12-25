@@ -62,7 +62,7 @@
             </div>
         </div>
     </div>
-    <v-dialog v-model="isPreviewPDFDialog" max-width="1160px">
+    <v-dialog v-model="localIsPreviewPDFDialog" max-width="1160px">
         <v-card>
             <v-card-title class="headline">{{ $t('PDFPreviewer.title') }}</v-card-title>
             <PDFPreviewer :bpmnViewer="bpmnViewer" @closeDialog="closePDFDialog" />
@@ -119,6 +119,7 @@ import {
 } from '@/utils/uengineXmlTransform';
 import 'diagram-js-minimap/assets/diagram-js-minimap.css';
 import { getCurrentUserTeamName } from '@/utils/organizationUtils';
+import { repairDegenerateEdgesInXml } from '@/utils/bpmnEdgeRoute';
 import { BPMN_AUTO_ORIENTATION_MODES, getAutoOrientationRotateOptions, getBpmnAutoOrientationMode } from '@/utils/bpmnAutoOrientationMode';
 
 const backend = BackendFactory.createBackend();
@@ -217,6 +218,7 @@ export default {
     },
     data: function () {
         return {
+            localIsPreviewPDFDialog: this.isPreviewPDFDialog,
             diagramXML: null,
             bpmnXML: null,
             acceptedCurrentBpmnSnapshot: null,
@@ -355,6 +357,8 @@ export default {
                 // moddle 스키마(json isAttr)가 요소 형식을 못 읽어 RACI 등 확장 데이터가 유실된다.
                 // (uengine:json 이 없는 XML 은 no-op)
                 xml = uengineJsonElementToAttr(xml);
+                // 그림 경로가 없는 연결선((0,0)-(0,0) 등)은 요소 위치로 채워 읽는다 — 저장하면 고친 경로가 남는다
+                xml = repairDegenerateEdgesInXml(xml).xml;
                 return this.bpmnViewer.importXML(xml);
             })
             .catch((e) => {
@@ -464,6 +468,7 @@ export default {
                     let xml = normalizedNewVal;
                     // 초기 import 와 동일하게 요소 형식(uengine:json)을 속성 형식으로 정규화 (모드 무관, no-op 안전)
                     xml = uengineJsonElementToAttr(xml);
+                    xml = repairDegenerateEdgesInXml(xml).xml;
                     await this.bpmnViewer.importXML(xml);
                 } catch (e) {
                     console.error('[BpmnUengine] bpmn prop 변경시 import 실패:', e);
@@ -541,6 +546,9 @@ export default {
             deep: true
         },
         isPreviewPDFDialog(val) {
+            this.localIsPreviewPDFDialog = val;
+        },
+        localIsPreviewPDFDialog(val) {
             if (!val) {
                 this.$emit('closePDFDialog');
             }
@@ -2079,7 +2087,7 @@ export default {
                     resolveXml: async (id) => {
                         const definitionId = (await resolveProcessRouteId(id)) || id;
                         const xml = await resolveLinkedProcessXml(backend, definitionId, self.diagramMode);
-                        return xml ? uengineJsonElementToAttr(xml) : null;
+                        return xml ? repairDegenerateEdgesInXml(uengineJsonElementToAttr(xml)).xml : null;
                     },
                     onOpenInNew: (id, name) => openLinkedProcessInNewTab(self.$router, {
                         id, name, mode: PROCESS_HIERARCHY_MODE.EDIT
@@ -3431,7 +3439,8 @@ export default {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.7);
+    /* 밝은 테마 흰색 반투명 · 밤 테마 표면 토큰 — globalStyle.css --pg-bpmn-bar-bg */
+    background: var(--pg-bpmn-bar-bg);
     padding: 4px 8px;
     border-radius: 4px;
     z-index: 10;

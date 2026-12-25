@@ -162,9 +162,9 @@
 
                         <!-- Validation Console Panel (Phase 1-3) -->
                         <ValidationConsolePanel
-                            :show="showValidationConsole"
+                            :show="localShowValidationConsole"
                             :items="consoleValidationItems"
-                            @close="showValidationConsole = false"
+                            @close="localShowValidationConsole = false"
                             @focusElement="(id) => $refs.bpmnVue && $refs.bpmnVue.focusElement(id)"
                         />
 
@@ -465,7 +465,8 @@ export default {
             default: () => []
         }
     },
-    data: () => ({
+    data: (vm) => ({
+        localShowValidationConsole: vm.showValidationConsole,
         panel: false,
         panelId: null,
         viewPanelWidth: 360,
@@ -592,6 +593,9 @@ export default {
         }
     },
     watch: {
+        showValidationConsole(newVal) {
+            this.localShowValidationConsole = newVal;
+        },
         // store 의 활성/완료 활동 id 가 바뀌면 즉시 캔버스에 반영.
         runningStoreSnapshot() {
             this.applyCanvasMarkers();

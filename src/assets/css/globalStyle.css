@@ -262,10 +262,29 @@ hr {
     overflow: auto;;
 }
 
+/* 읽기 전용(비활성) 폼 칸의 바탕 — dark-readonly-form-contrast.
+   밝은 테마는 예전 #eaeaea 그대로, 밤 테마는 표면 위에 한 단계 밝은 면(--cds-bg-neutral-hover)을 쓴다.
+   (밤 테마에서 글자는 테마 글자색 --cds-text-primary(밝은 색)인데 바탕이 #eaeaea 로 박혀 대비 1.14 로 값이 보이지 않았다) */
+:root {
+    --pg-form-readonly-bg: #eaeaea;
+}
+:root[data-mode='dark'] {
+    --pg-form-readonly-bg: var(--cds-bg-neutral-hover);
+}
+/* 테마가 정해지기 전(data-mode 없음) OS 가 어두우면 토큰도 어두워진다(tokens.css 의 같은 조건) — 바탕도 함께 */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-mode='light']) {
+        --pg-form-readonly-bg: var(--cds-bg-neutral-hover);
+    }
+}
 .dynamic-form .v-field--disabled {
     opacity: 1 !important;
-    background-color: #eaeaea !important;
+    background-color: var(--pg-form-readonly-bg) !important;
     pointer-events: none !important;
+}
+/* 밤 테마: 비활성 입력 글자를 흐리게 덧칠하는 브라우저 기본값(-webkit-text-fill-color, Safari)이 있어도 테마 글자색으로 */
+:root[data-mode='dark'] .dynamic-form .v-field--disabled :is(input, textarea) {
+    -webkit-text-fill-color: currentColor;
 }
 
 .tenant-back-btn {
@@ -478,13 +497,43 @@ hr {
     width: 40px;
 }
 
+/* 정의 편집기 도구 막대(편집 모드 팔레트 · 글자 크기 막대, 읽기 모드 확대 막대)의 바탕 — dark-editor-toolbar.
+   밝은 테마는 예전 흰색 반투명 그대로, 밤 테마는 표면 토큰(--cds-surface-1)을 같은 투명도로 쓴다.
+   (흰색 반투명이 어두운 화면 위에 밝은 회색으로 남고, 그 위 아이콘이 보이지 않았다) */
+:root {
+    --pg-bpmn-bar-bg: rgba(255, 255, 255, 0.7);
+    --pg-bpmn-bar-bg-soft: rgba(255, 255, 255, 0.6);
+}
+:root[data-mode='dark'] {
+    --pg-bpmn-bar-bg: color-mix(in srgb, var(--cds-surface-1) 92%, transparent);
+    --pg-bpmn-bar-bg-soft: color-mix(in srgb, var(--cds-surface-1) 88%, transparent);
+    /* 연결선(시퀀스 플로) · 화살촉 색 — 렌더러가 dsColor('flow') 로 읽어 SVG 속성에 쓴다(밝은 테마에는 없음 → 검정) */
+    --bpmn-flow: var(--cds-text-secondary);
+}
+/* color-mix 를 모르는 브라우저 — 반투명 대신 불투명 표면색(막대가 투명해지지 않게) */
+@supports not (color: color-mix(in srgb, white 50%, transparent)) {
+    :root[data-mode='dark'] {
+        --pg-bpmn-bar-bg: var(--cds-surface-1);
+        --pg-bpmn-bar-bg-soft: var(--cds-surface-1);
+    }
+}
+/* diagram-js 팔레트 색 변수(.djs-parent 에 정의됨) — 밤 테마에서 아이콘 · 구분선 · 테두리를 테마 글자 · 선 색으로.
+   밝은 테마는 diagram-js 기본값 그대로 둔다. */
+:root[data-mode='dark'] .djs-parent {
+    --palette-entry-color: var(--cds-text-secondary);
+    --palette-separator-color: var(--cds-border-strong);
+    --palette-border-color: var(--cds-border);
+    --palette-background-color: var(--cds-surface-1);
+    --palette-toggle-hover-background-color: var(--cds-bg-neutral-hover);
+}
+
 .vue-bpmn-diagram-container .djs-palette {
     width: 740px !important;
     height: 50px;
     left:5px; top:5px;
     border: none;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.7);
+    background-color: var(--pg-bpmn-bar-bg);
 }
 
 

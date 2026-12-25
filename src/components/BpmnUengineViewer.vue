@@ -152,6 +152,7 @@ import phaseModdle from '@/assets/bpmn/phase-moddle.json';
 import { BPMN_AUTO_ORIENTATION_MODES, getAutoOrientationRotateOptions, getBpmnAutoOrientationMode } from '@/utils/bpmnAutoOrientationMode';
 
 import BackendFactory from '@/components/api/BackendFactory';
+import { repairDegenerateEdgesInXml } from '@/utils/bpmnEdgeRoute';
 
 const backend = BackendFactory.createBackend();
 
@@ -325,8 +326,9 @@ export default {
     methods: {
         importDiagram(xml, source = 'unknown') {
             if (!this.bpmnViewer || !xml) return;
+            // 그림 경로가 없는 연결선((0,0)-(0,0) 등)은 요소 위치로 채워 보여 준다
             this.bpmnViewer
-                .importXML(xml)
+                .importXML(repairDegenerateEdgesInXml(xml).xml)
                 .then(() => {
                     this.onLoadEnd();
                 })
@@ -1520,14 +1522,15 @@ export default {
     align-items: center;
     border: none;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.6); /* 반투명 백그라운드 0.6 적용 */
+    /* 반투명 백그라운드 — 밝은 테마 흰색 0.6 · 밤 테마 표면 토큰(globalStyle.css --pg-bpmn-bar-bg-soft) */
+    background-color: var(--pg-bpmn-bar-bg-soft);
 }
 .desktop-style {
     display: flex;
     align-items: center;
     border: none;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.6); /* 반투명 백그라운드 0.6 적용 */
+    background-color: var(--pg-bpmn-bar-bg-soft);
 }
 
 /* BPMN 버전 비교를 위한 스타일 */
