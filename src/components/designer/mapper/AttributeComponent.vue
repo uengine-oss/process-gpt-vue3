@@ -2,7 +2,7 @@
     <g :transform="'translate(' + pos.x + ',' + pos.y + ')'" class="attribute" :data-util-name="name" :data-block-name="blockName">
         <foreignObject v-if="isAppend() == true && func == 'input'" x="-10" y="-10" width="130" height="25">
             <body xmlns="http://www.w3.org/1999/xhtml">
-                <textarea id="textInput" class="attribute" :placeholder="name" v-model="value" @input="handleInput($event.target.value)" />
+                <textarea id="textInput" class="attribute" :placeholder="name" v-model="localValue" @input="handleInput($event.target.value)" />
             </body>
         </foreignObject>
         <g v-if="isAppend() == true && func == 'NumberFormatInput'">
@@ -11,7 +11,7 @@
             }}</text>
             <foreignObject x="50" y="-10" width="70" height="25">
                 <body xmlns="http://www.w3.org/1999/xhtml">
-                    <select v-model="value" id="numberFormatInput" class="attribute" @change="handleInput($event.target.value)">
+                    <select v-model="localValue" id="numberFormatInput" class="attribute" @change="handleInput($event.target.value)">
                         <option value="L">Long</option>
                         <option value="D">Double</option>
                     </select>
@@ -24,7 +24,7 @@
             }}</text>
             <foreignObject x="30" y="-10" width="90" height="25">
                 <body xmlns="http://www.w3.org/1999/xhtml">
-                    <select v-model="value" id="sqlFormatInput" class="attribute" @change="handleInput($event.target.value)">
+                    <select v-model="localValue" id="sqlFormatInput" class="attribute" @change="handleInput($event.target.value)">
                         <option value="S">String</option>
                         <option value="I">Integer</option>
                         <option value="L">Long</option>
@@ -39,7 +39,7 @@
             }}</text>
             <foreignObject x="40" y="-10" width="80" height="25">
                 <body xmlns="http://www.w3.org/1999/xhtml">
-                    <select v-model="value" id="numberFormatTo" class="attribute" @change="handleInput($event.target.value)">
+                    <select v-model="localValue" id="numberFormatTo" class="attribute" @change="handleInput($event.target.value)">
                         <option value="I">Integer</option>
                         <option value="N">Number</option>
                         <option value="C">Currency</option>
@@ -58,7 +58,7 @@
                         type="checkbox"
                         id="checkboxInput"
                         class="attribute"
-                        v-model="value"
+                        v-model="localValue"
                         @change="handleInput($event.target.checked)"
                     />
                 </body>
@@ -78,6 +78,16 @@ export default {
         appendComponent: {
             type: Object,
             default: () => ({})
+        }
+    },
+    data() {
+        return {
+            localValue: this.value
+        };
+    },
+    watch: {
+        value(newVal) {
+            this.localValue = newVal;
         }
     },
     mounted() {

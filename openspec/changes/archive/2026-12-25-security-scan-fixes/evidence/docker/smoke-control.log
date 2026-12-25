@@ -1,0 +1,42 @@
+[pg-nonroot] public.ecr.aws/supabase/postgres:15.8.1.085 (cli) 를 이미지 USER() 로 띄운다
+[pg-nonroot] FAIL: PID 1 이 root 로 돈다
+--------------------------
+ 
+(1 row)
+
+ pg_stat_reset 
+---------------
+ 
+(1 row)
+
+
+/usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/migrations
+
+waiting for server to shut down.... 2026-12-18 15:06:31.812 UTC [60] LOG:  received fast shutdown request
+ 2026-12-18 15:06:31.813 UTC [60] LOG:  aborting any active transactions
+ 2026-12-18 15:06:31.813 UTC [74] LOG:  pg_cron scheduler shutting down
+ 2026-12-18 15:06:31.813 UTC [72] FATAL:  terminating background worker "TimescaleDB Background Worker Launcher" due to administrator command
+ 2026-12-18 15:06:31.816 UTC [60] LOG:  background worker "pg_cron launcher" (PID 74) exited with exit code 1
+ 2026-12-18 15:06:31.816 UTC [60] LOG:  background worker "logical replication launcher" (PID 75) exited with exit code 1
+ 2026-12-18 15:06:31.816 UTC [60] LOG:  background worker "TimescaleDB Background Worker Launcher" (PID 72) exited with exit code 1
+ 2026-12-18 15:06:31.817 UTC [60] LOG:  background worker "pg_net 0.14.0 worker" (PID 73) exited with exit code 1
+ 2026-12-18 15:06:31.817 UTC [67] LOG:  shutting down
+ 2026-12-18 15:06:31.820 UTC [67] LOG:  checkpoint starting: shutdown immediate
+ 2026-12-18 15:06:31.864 UTC [67] LOG:  checkpoint complete: wrote 249 buffers (1.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.034 s, total=0.048 s; sync files=143, longest=0.007 s, average=0.001 s; distance=1707 kB, estimate=1707 kB
+ 2026-12-18 15:06:31.874 UTC [60] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+ 2026-12-18 15:06:31.927 UTC [11] LOG:  pgaudit extension initialized
+ 2026-12-18 15:06:31.935 UTC [11] LOG:  pgsodium primary server secret key loaded
+ 2026-12-18 15:06:31.939 UTC [11] LOG:  vault primary server secret key loaded
+ 2026-12-18 15:06:31.955 UTC [11] LOG:  starting PostgreSQL 15.8 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit
+ 2026-12-18 15:06:31.955 UTC [11] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+ 2026-12-18 15:06:31.955 UTC [11] LOG:  listening on IPv6 address "::", port 5432
+ 2026-12-18 15:06:31.957 UTC [11] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+ 2026-12-18 15:06:31.960 UTC [205] LOG:  database system was shut down at 2026-12-18 15:06:31 UTC
+ 2026-12-18 15:06:31.963 UTC [11] LOG:  database system is ready to accept connections
+ 2026-12-18 15:06:31.964 UTC [208] LOG:  TimescaleDB background worker launcher connected to shared catalogs
+ 2026-12-18 15:06:31.968 UTC [210] LOG:  pg_cron scheduler started

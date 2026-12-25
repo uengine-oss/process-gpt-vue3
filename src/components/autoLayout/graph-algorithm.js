@@ -203,21 +203,36 @@ class SugiyamaLayout {
             }
         });
         
-        // BFS로 계층 할당
-        while (queue.length > 0) {
-            const currentId = queue.shift();
+        // 위상 순서(Kahn)로 계층 할당 — 노드는 들어오는 선을 모두 본 뒤에 꺼내므로
+        // 늦게 올라간 계층이 뒤 노드에도 전해진다(가장 긴 경로 기준).
+        // 예전 BFS 는 처음 만난 때 한 번만 꺼내, 긴 경로로 계층이 올라간 노드의 뒤 노드(예: 끝 이벤트)가
+        // 앞 노드와 같은 열에 놓였다(bpmn-back-edge-layout).
+        const pending = new Map();
+        this.graph.nodes.forEach(node => {
+            pending.set(node.id, this.graph.getIncomingEdges(node.id).filter(e => !e.feedback).length);
+        });
+        const relax = (currentId) => {
             const currentNode = this.graph.getNode(currentId);
-            
             this.graph.getOutgoingEdges(currentId).filter(e => !e.feedback).forEach(edge => {
                 const targetNode = this.graph.getNode(edge.target);
-                targetNode.layer = Math.max(targetNode? targetNode.layer:0, currentNode.layer + 1);
-                
-                if (!assigned.has(edge.target)) {
+                if (!targetNode) return;
+                targetNode.layer = Math.max(targetNode.layer, currentNode.layer + 1);
+                const left = (pending.get(edge.target) || 0) - 1;
+                pending.set(edge.target, left);
+                if (left <= 0 && !assigned.has(edge.target)) {
                     queue.push(edge.target);
                     assigned.add(edge.target);
                 }
             });
-        }
+        };
+        while (queue.length > 0) relax(queue.shift());
+        // 순환이 남아(피드백 표시가 빠진 경우) 꺼내지 못한 노드는 지금까지의 계층으로 이어서 처리한다
+        this.graph.nodes.forEach(node => {
+            if (assigned.has(node.id)) return;
+            assigned.add(node.id);
+            queue.push(node.id);
+            while (queue.length > 0) relax(queue.shift());
+        });
         
         // 서브프로세스를 위한 가상 노드가 있는 경우, canonical 노드의 레이어를 기준으로 맞춘다.
         const subProcGroups = {};
@@ -1428,7 +1443,11 @@ class SugiyamaLayout {
     
             stack.delete(nodeId);
         };
-    
+
+        // 들어오는 선이 없는 노드(시작 이벤트)부터 훑는다 — 흐름을 거스르는 선(반려 → 앞 단계)이
+        // 피드백으로 잡히게. 노드 배열 순서(활동이 먼저 오는 등)에서 시작하면 앞으로 가는 선이 잘릴 수 있다.
+        const roots = this.graph.nodes.filter(node => this.graph.getIncomingEdges(node.id).length === 0);
+        roots.forEach(node => dfs(node.id));
         this.graph.nodes.forEach(node => dfs(node.id));
 
         return this;

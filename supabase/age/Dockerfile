@@ -7,6 +7,8 @@ ARG AGE_REF=PG15/v1.6.0-rc0
 
 FROM ${BASE_IMAGE} AS build
 ARG AGE_REF
+# 베이스가 이미 비루트 USER 를 둔 이미지(이 Dockerfile 이나 ontological 로 만든 것)여도 빌드는 root 로 한다.
+USER root
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git flex bison perl make gcc libc6-dev ca-certificates \
  && git clone --depth 1 --branch "${AGE_REF}" https://github.com/apache/age.git /tmp/age
@@ -19,6 +21,7 @@ RUN make CC=gcc FLEX=flex BISON=bison PERL=perl PG_CONFIG="$(readlink -f /usr/bi
  && cp age.control age--*.sql /out/extension/
 
 FROM ${BASE_IMAGE}
+USER root
 COPY --from=build /out /tmp/age-out
 # 라이브러리는 서버 바이너리의 $libdir(PKGLIBDIR), control/sql 은 SHAREDIR(/usr/share/postgresql)/extension 이
 # 가리키는 nix 프로필 경로로 간다. 둘이 서로 다른 store 경로라 각각 링크를 따라가 찾는다.
@@ -30,3 +33,16 @@ RUN set -eux; \
     cp /tmp/age-out/extension/* "$extdir/"; \
     chmod u-w "$libdir" "$extdir"; \
     rm -rf /tmp/age-out
+
+# 비루트로 띄운다(Trivy DS-0002). 베이스는 root 로 시작해 docker-entrypoint.sh 가 gosu 로 postgres 로
+# 내려가는데, 그 전에 root 로 하는 일은 둘뿐이다 — supabase CLI 진입점이 설정 파일을 쓰는 것
+# (/etc/postgresql.schema.sql · /docker-entrypoint-initdb.d/migrate.sh, 나머지 둘은 이미 postgres 소유)과
+# 데이터 디렉터리를 만들고 chown 하는 것. 그 자리를 미리 postgres 소유로 두면 처음부터 postgres 로 띄워도 같다.
+# 새 이름 있는 볼륨은 이미지의 /var/lib/postgresql/data 소유자를 물려받는다.
+# (supabase/ontological/Dockerfile 에도 같은 단계가 있다 — 고치면 함께 고친다.)
+RUN set -eux; \
+    install -d -o postgres -g postgres -m 700 /var/lib/postgresql/data; \
+    [ -e /etc/postgresql.schema.sql ] || install -o postgres -g postgres -m 600 /dev/null /etc/postgresql.schema.sql; \
+    chown postgres:postgres /etc/postgresql.schema.sql; \
+    if [ -e /docker-entrypoint-initdb.d/migrate.sh ]; then chown postgres:postgres /docker-entrypoint-initdb.d/migrate.sh; fi
+USER postgres

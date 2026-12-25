@@ -5,6 +5,8 @@
 </template>
 
 <script>
+import { isDegenerateWaypoints, routeSequenceFlow } from '@/utils/bpmnEdgeRoute';
+
 import '@/components/autoLayout/graph-algorithm.js';
 import '@/components/autoLayout/enhancedSugiyamaLayout.js';
 import '@/components/autoLayout/bpmn-auto-layout.js';
@@ -1308,8 +1310,31 @@ export default {
 
             console.log('시퀀스 엣지 처리 수:', sequences.length);
 
+            // 배치 그래프가 경로를 주지 않은 선(되돌아가는 선 · 서브프로세스 안 선)은 요소의 실제 위치로 경로를 만든다.
+            // 예전에는 offsetPos(중심 x/y 가 없는 값)로 계산해 (0,0)-(0,0) 이 되어 편집기에 그려지지 않았다.
+            const boxOf = (id) => {
+                const pos = activityPos[id];
+                if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return null;
+                return { x: pos.x - (pos.width || 0) / 2, y: pos.y - (pos.height || 0) / 2, width: pos.width || 0, height: pos.height || 0 };
+            };
+            const boxIds = Object.keys(activityPos).filter((id) => boxOf(id));
+            // 레인을 모두 덮는 상자 — 되돌아가는 선이 풀 밖으로 나가지 않게
+            const lanes = (jsonModel.roles || []).map((role) => role && role.boundary).filter(Boolean);
+            const bounds = lanes.length
+                ? {
+                      x: Math.min(...lanes.map((b) => b.minX)),
+                      y: Math.min(...lanes.map((b) => b.minY)),
+                      width: Math.max(...lanes.map((b) => b.maxX)) - Math.min(...lanes.map((b) => b.minX)),
+                      height: Math.max(...lanes.map((b) => b.maxY)) - Math.min(...lanes.map((b) => b.minY))
+                  }
+                : null;
+            const routed = sequences.filter((s) => !isDegenerateWaypoints(s.waypoints)).map((s) => s.waypoints);
+
             sequences.forEach((sequence) => {
-                if ((!offsetPos[sequence.source] || !offsetPos[sequence.target]) && !sequence.waypoints) {
+                const hasPath = !isDegenerateWaypoints(sequence.waypoints);
+                const sourceBox = boxOf(sequence.source);
+                const targetBox = boxOf(sequence.target);
+                if (!hasPath && (!sourceBox || !targetBox)) {
                     console.log('소스나 타겟이 없는 시퀀스 무시:', sequence.source, '->', sequence.target);
                     return false;
                 }
@@ -1317,24 +1342,23 @@ export default {
                 const bpmnEdge = xmlDoc.createElementNS('http://www.omg.org/spec/BPMN/20100524/DI', 'bpmndi:BPMNEdge');
                 bpmnEdge.setAttribute('id', `BPMNEdge_${sequence.source}_${sequence.target}`);
                 bpmnEdge.setAttribute('bpmnElement', 'SequenceFlow_' + sequence.source + '_' + sequence.target);
-                if (sequence.waypoints) {
-                    sequence.waypoints.forEach((waypoint) => {
-                        bpmnEdge.appendChild(this.createWaypoint(waypoint.x, waypoint.y, xmlDoc));
+                let points = sequence.waypoints;
+                if (!hasPath) {
+                    points = routeSequenceFlow(sourceBox, targetBox, {
+                        horizontal: !!isHorizontal,
+                        obstacles: [
+                            sourceBox,
+                            targetBox,
+                            ...boxIds.filter((id) => id !== sequence.source && id !== sequence.target).map((id) => boxOf(id))
+                        ],
+                        bounds,
+                        routed
                     });
-                } else {
-                    const sourcePos = offsetPos[sequence.source] || {};
-                    const targetPos = offsetPos[sequence.target] || {};
-                    const sourceActivityPos = activityPos[sequence.source] || {};
-                    const targetActivityPos = activityPos[sequence.target] || {};
-
-                    let sourceDirection = this.determineDirection(sourceActivityPos, targetActivityPos, isHorizontal, 'source');
-                    let targetDirection = this.determineDirection(sourceActivityPos, targetActivityPos, isHorizontal, 'target');
-
-                    const startPosition = this.getPosition(sourcePos, sourceDirection, sequence);
-                    const endPosition = this.getPosition(targetPos, targetDirection, sequence);
-
-                    this.createEdgeWaypoints(xmlDoc, bpmnEdge, startPosition, endPosition, isHorizontal);
+                    routed.push(points);
                 }
+                points.forEach((waypoint) => {
+                    bpmnEdge.appendChild(this.createWaypoint(waypoint.x, waypoint.y, xmlDoc));
+                });
 
                 bpmnPlane.appendChild(bpmnEdge);
             });

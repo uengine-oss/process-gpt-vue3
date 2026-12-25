@@ -1,0 +1,24 @@
+│                     Target                      │    Type    │ Misconfigurations │
+│ Dockerfile                                      │ dockerfile │         0         │
+│ dev-backend-config.yaml                         │ kubernetes │         0         │
+│ dev-ingress.yaml                                │ kubernetes │         0         │
+│ docker-compose/supabase-postgres-age/Dockerfile │ dockerfile │         0         │
+│ gateway/Dockerfile                              │ dockerfile │         0         │
+│ gateway/kubernetes/deployment.yml               │ kubernetes │         0         │
+│ gateway/kubernetes/service.yaml                 │ kubernetes │         0         │
+│ kubernetes/analytic-deployment.yaml             │ kubernetes │         0         │
+│ kubernetes/cluster-issuer.yaml                  │ kubernetes │         0         │
+│ kubernetes/deployment.yaml                      │ kubernetes │         0         │
+│ kubernetes/gateway.yaml                         │ kubernetes │         0         │
+│ kubernetes/gcpbackendpolicy-streaming.yaml      │ kubernetes │         0         │
+│ kubernetes/httproute-argo.yaml                  │ kubernetes │         0         │
+│ kubernetes/httproute-main.yaml                  │ kubernetes │         0         │
+│ kubernetes/ingress.yaml                         │ kubernetes │         0         │
+│ kubernetes/pvc.yaml                             │ kubernetes │         0         │
+│ kubernetes/service.yaml                         │ kubernetes │         0         │
+│ kubernetes/supabase-service.yaml                │ kubernetes │         0         │
+│ proxies/litellm-proxy/Dockerfile                │ dockerfile │         0         │
+│ supabase/age/Dockerfile                         │ dockerfile │         0         │
+│ supabase/ontological/Dockerfile                 │ dockerfile │         0         │
+Legend:
+scan iac exit=0

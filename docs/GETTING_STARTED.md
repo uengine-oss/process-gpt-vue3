@@ -88,6 +88,8 @@ docker compose up -d
 
 - 첫 실행은 이미지 풀(pull) 때문에 수 분~수십 분 걸릴 수 있습니다.
 - 상태 확인: `docker compose ps` — `supabase-db`, `supabase-kong`, `frontend`, `completion`, `nginx` 등이 `running`/`healthy`인지 확인.
+- `supabase-db-init` 은 DB 데이터 디렉터리(`docker-compose/volumes/db/data`)의 소유자만 맞추고 끝나는 일회성 컨테이너라 `exited (0)` 이 정상입니다(`docker compose ps -a` 에 보임). DB 컨테이너는 그 뒤에 root 가 아닌 postgres 사용자로 뜹니다.
+  `supabase-db` 가 뜨지 않으면 `docker compose logs db-init db` 로 확인하세요 — 데이터 디렉터리가 bind mount 가 안 되는 위치이거나 디스크 권한 문제면 db-init 이 0 이 아닌 코드로 끝나고 db 는 시작하지 않습니다.
 
 ### A-4. DB 초기화 — 무엇이 자동이고 무엇이 수동인가
 
@@ -271,7 +273,7 @@ bash scripts/validate-migrations-empty-db.sh
 - [ ] `docker-compose/.env` 생성 (`cp .env.example .env`)
 - [ ] `OPENAI_API_KEY` 입력
 - [ ] `ENABLE_EMAIL_AUTOCONFIRM=true` (또는 실제 SMTP 설정)
-- [ ] `docker compose up -d` → `docker compose ps` 전부 running
+- [ ] `docker compose up -d` → `docker compose ps` 전부 running (`supabase-db-init` 은 `exited (0)` 이 정상)
 - [ ] Studio(`:54323`)에서 `proc_def` 등 테이블 확인 (init.sql 자동 적용 확인)
 - [ ] Storage 버킷 `files` / `task-image` / `chat-images` Public 생성
 - [ ] `http://localhost:8088` 접속 → 회원가입 → 로그인 성공
