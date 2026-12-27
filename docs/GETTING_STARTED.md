@@ -218,6 +218,12 @@ cd gateway
 mvn spring-boot:run   # http://localhost:8088
 ```
 
+| 게이트웨이 설정 | 기본값 | 설명 |
+|---|---|---|
+| `GATEWAY_FORWARD_FRONT_PROXY_HEADERS` | `false` | 앞단 프록시용 머리글(`x-playground-*` · `x-sso-proxy-key`)을 뒤 서비스로 넘길지. 게이트웨이 앞에 사내 로그인 프록시를 둔 설치에서만 `true` 로 켭니다. 그 프록시는 밖에서 온 같은 이름의 머리글을 지우고 자기 값을 붙여야 합니다. |
+
+로그인 확인 없이 넘길 주소는 `gateway/src/main/java/shop/LoginPathRules.java` 의 `OPEN_PATHS` 에 정확한 주소로 적습니다. 고친 뒤에는 `mvn test` 를 돌립니다.
+
 ### B-6. (개발자용) 마이그레이션 검증
 
 `supabase/migrations`가 빈 DB에서 순서대로 적용되는지 검증하려면:

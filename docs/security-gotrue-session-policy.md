@@ -113,6 +113,7 @@ inactivity_timeout = "4h"
 
 > 한계: SSO exchange 는 역방향 프록시가 주입하는 `x-playground-*` 헤더로 인증한다.
 > 게이트웨이가 헤더를 계속 주입하는 한 재이동 즉시 다시 로그인될 수 있다.
+> 이 머리글은 게이트웨이(`gateway/`)에서 `GATEWAY_FORWARD_FRONT_PROXY_HEADERS=true` 로 설정한 설치에서만 뒤 서비스로 넘어간다.
 > SSO 세션에 유휴 만료를 실제로 강제하려면 게이트웨이(IdP) 쪽 세션 정책이 필요하다.
 
 ## 테넌트 설정

@@ -2,6 +2,7 @@ package shop;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -29,9 +30,12 @@ public class ForwardHostHeaderFilter implements GlobalFilter, Ordered {
     private static final Logger logger = LoggerFactory.getLogger(ForwardHostHeaderFilter.class);
 
     private final JwtVerifier jwtVerifier;
+    private final boolean forwardFrontProxyHeaders;
 
-    public ForwardHostHeaderFilter(JwtVerifier jwtVerifier) {
+    public ForwardHostHeaderFilter(JwtVerifier jwtVerifier,
+            @Value("${gateway.forward-front-proxy-headers:false}") boolean forwardFrontProxyHeaders) {
         this.jwtVerifier = jwtVerifier;
+        this.forwardFrontProxyHeaders = forwardFrontProxyHeaders;
     }
 
     @Override
@@ -50,26 +54,19 @@ public class ForwardHostHeaderFilter implements GlobalFilter, Ordered {
 
         String subdomain = extractSubdomain(originalHost);
 
-        List<String> protectedPaths = Arrays.asList(
-                "/completion/(?!set-tenant|complete|vision-complete|invite-user|create-user|update-user|set-initial-info).*",
-                "/memento/.*",
-                "/agent/.*",
-                "/mcp/.*",
-                "/robo/.*");
-
-        boolean requiresAuth = false;
-
-        for (String path : protectedPaths) {
-            if (requestPath.matches(path)) {
-                requiresAuth = true;
-                break;
-            }
-        }
+        boolean requiresAuth = LoginPathRules.requiresLogin(request.getURI().getRawPath());
 
         // 안전한 헤더 수정 방식 사용
         ServerHttpRequest updatedRequest = request.mutate()
                 .header("X-Forwarded-Host", originalHost)
                 .header("X-Tenant-Id", subdomain)
+                .headers(headers -> {
+                    if (!forwardFrontProxyHeaders) {
+                        List.copyOf(headers.headerNames()).stream()
+                                .filter(ForwardHostHeaderFilter::isFrontProxyHeader)
+                                .forEach(headers::remove);
+                    }
+                })
                 .build();
         ServerWebExchange updatedExchange = exchange.mutate().request(updatedRequest).build();
 
@@ -99,6 +96,12 @@ public class ForwardHostHeaderFilter implements GlobalFilter, Ordered {
         }
 
         return chain.filter(updatedExchange);
+    }
+
+    /** 게이트웨이 앞에 둔 프록시가 붙이는 머리글. 설정(gateway.forward-front-proxy-headers)한 설치에서만 넘긴다. */
+    private static boolean isFrontProxyHeader(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.startsWith("x-playground-") || lower.equals("x-sso-proxy-key");
     }
 
     private boolean isBlank(String value) {
