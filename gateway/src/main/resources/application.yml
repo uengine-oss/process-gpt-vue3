@@ -1,5 +1,9 @@
 server:
     port: 8088
+gateway:
+    # 앞단 프록시용 머리글(x-playground-* · x-sso-proxy-key)을 뒤 서비스로 넘길지. 기본은 지운다.
+    # 게이트웨이 앞에 사내 로그인 프록시를 둔 설치에서만 true 로 켠다. 그 프록시는 밖에서 온 같은 머리글을 지우고 붙여야 한다.
+    forward-front-proxy-headers: ${GATEWAY_FORWARD_FRONT_PROXY_HEADERS:false}
 ---
 spring:
     config:
